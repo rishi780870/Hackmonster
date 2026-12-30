@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html><head><meta charset="UTF-8"><link rel="stylesheet" href="/css/style.css">
+<style>
+  body { background: var(--bg-terminal); padding:1rem; margin:0; }
+  .vuln-table { width:100%; border-collapse:collapse; font-family:monospace; font-size:.85rem; }
+  .vuln-table th { background: var(--bg-table-header); color: var(--green); padding:10px 14px; border:1px solid var(--border); text-align:left; font-size:.75rem; letter-spacing:2px; text-transform:uppercase; }
+  .vuln-table td { padding:10px 14px; border:1px solid var(--border); color: var(--white); background: var(--bg-terminal); }
+  .vuln-table tr:hover td { background: var(--bg-terminal-header); }
+  .val-green { color: var(--green) !important; font-weight:600; }
+  .val-red { color: var(--red) !important; font-weight:700; }
+  .val-orange { color: var(--yellow) !important; font-weight:700; }
+  .field-col { color: var(--gray); width:40%; }
+  .flag-row { background: rgba(255,34,85,0.08); }
+  .flag-row:hover td { background: rgba(255,34,85,0.12) !important; }
+  .flag-label { color: var(--red) !important; }
+</style>
+</head>
+<body>
+<% if (targetUser) { %>
+<div id="user-data-result">
+  <table class="vuln-table">
+    <tr><th>Field</th><th>Value</th></tr>
+    <tr><td class="field-col">ID</td><td class="val-green"><%= targetUser.id %></td></tr>
+    <tr><td class="field-col">Username</td><td class="val-green"><%= targetUser.username %></td></tr>
+    <tr><td class="field-col">Email</td><td><%= targetUser.email %></td></tr>
+    <tr><td class="field-col">Role</td><td class="<%= targetUser.role === 'admin' ? 'val-red' : 'val-green' %>"><%= targetUser.role %></td></tr>
+    <tr><td class="field-col">Password (plaintext!)</td><td class="val-red"><%= targetUser.password %></td></tr>
+    <tr><td class="field-col">Credit Card</td><td class="val-red"><%= targetUser.credit_card %></td></tr>
+    <tr><td class="field-col">SSN</td><td class="val-red"><%= targetUser.ssn %></td></tr>
+    <% if (targetUser.role === 'admin') { %>
+    <tr class="flag-row">
+      <td class="field-col flag-label">🚩 Hidden Flag</td>
+      <td class="val-orange" style="font-size:.95rem;letter-spacing:1px"><%= targetUser.secret_flag %></td>
+    </tr>
+    <% } %>
+  </table>
+</div>
+<% } else { %>
+<div style="color:var(--red);padding:1rem;font-family:monospace">⚠ User #<%= userId %> not found. Try IDs 1–5.</div>
+<% } %>
+</body></html>

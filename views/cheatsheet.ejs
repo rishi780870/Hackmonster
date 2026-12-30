@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OWASP Cheat Sheet – HackMonster</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    .cs-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(330px,1fr)); gap:1.2rem; margin-top:1.5rem; }
+    .cs-card { background:var(--bg-card); border:1px solid var(--border); border-radius:12px; overflow:hidden; transition:.2s; }
+    .cs-card:hover { transform:translateY(-3px); box-shadow:var(--shadow-green); }
+    .cs-head { padding:.7rem 1rem; display:flex; align-items:center; gap:.75rem; border-bottom:1px solid var(--border); }
+    .cs-badge { font-family:var(--font-display); font-size:.62rem; font-weight:700; padding:2px 8px; border-radius:4px; letter-spacing:1px; }
+    .cs-badge.crit { background:rgba(255,40,40,.12); color:var(--red); border:1px solid var(--red); }
+    .cs-badge.high { background:rgba(245,197,24,.12); color:var(--yellow); border:1px solid var(--yellow); }
+    .cs-badge.med  { background:rgba(0,170,255,.12); color:var(--blue); border:1px solid var(--blue); }
+    .cs-title { font-family:var(--font-display); font-size:.82rem; color:var(--white); font-weight:700; flex:1; }
+    .cs-id { font-family:var(--font-mono); font-size:.7rem; color:var(--green); }
+    .cs-body { padding:.9rem 1rem; }
+    .cs-row { display:flex; gap:.5rem; margin-bottom:.4rem; font-family:var(--font-mono); font-size:.74rem; }
+    .cs-lbl { color:var(--gray); min-width:72px; flex-shrink:0; }
+    .cs-val { color:var(--white); }
+    .cs-payload { background:var(--bg-terminal); border:1px solid var(--border); border-radius:4px; padding:.35rem .7rem; font-family:var(--font-mono); font-size:.7rem; color:var(--green); margin:.3rem 0; cursor:pointer; position:relative; word-break:break-all; }
+    .cs-payload:hover { border-color:var(--green); }
+    .cs-payload::after { content:'copy'; position:absolute; right:6px; top:50%; transform:translateY(-50%); font-size:.58rem; color:var(--gray); }
+    .cs-fix { background:rgba(0,255,65,.05); border-left:3px solid var(--green); padding:.35rem .7rem; border-radius:0 4px 4px 0; font-size:.72rem; color:var(--gray-light); margin-top:.5rem; }
+    .cs-flag { font-family:var(--font-mono); font-size:.72rem; color:var(--yellow); font-weight:700; word-break:break-all; }
+    .search-bar { background:var(--bg-input); border:1px solid var(--border); color:var(--white); padding:.65rem 1rem; border-radius:8px; font-family:var(--font-mono); font-size:.85rem; width:100%; margin-bottom:1rem; outline:none; }
+    .search-bar:focus { border-color:var(--green); }
+    .filter-btns { display:flex; gap:.5rem; flex-wrap:wrap; margin-bottom:1.25rem; }
+    .fbtn { background:transparent; border:1px solid var(--border); color:var(--gray); padding:4px 14px; border-radius:20px; font-family:var(--font-mono); font-size:.7rem; cursor:pointer; transition:.2s; }
+    .fbtn.active,.fbtn:hover { border-color:var(--green); color:var(--green); background:rgba(0,255,65,.05); }
+    @media print { .navbar,canvas,.filter-btns,.search-bar { display:none!important; } .cs-card { break-inside:avoid; } }
+  </style>
+</head>
+<body>
+  <canvas id="matrix-bg"></canvas>
+  <%- include('partials/navbar', { page: '' }) %>
+  <div class="main-content" style="padding-top:80px">
+    <div class="section">
+      <div class="section-header">
+        <div class="section-eyebrow">// QUICK REFERENCE</div>
+        <h2 class="section-title">OWASP Top 10 <span class="accent">Cheat Sheet</span>
+          <button class="btn btn-secondary" onclick="window.print()" style="font-size:.72rem;float:right">🖨️ Print</button>
+        </h2>
+        <p style="color:var(--gray-light);font-family:var(--font-mono);font-size:.8rem;margin-top:.4rem">Payloads · Flags · Tools · Fixes — ek jagah sab kuch</p>
+      </div>
+      <input class="search-bar" id="cs-search" placeholder="Search vulnerabilities, payloads, flags..." oninput="filter()">
+      <div class="filter-btns">
+        <button class="fbtn active" onclick="sev('all',this)">All (10)</button>
+        <button class="fbtn" onclick="sev('CRITICAL',this)">🔴 Critical</button>
+        <button class="fbtn" onclick="sev('HIGH',this)">🟡 High</button>
+        <button class="fbtn" onclick="sev('MEDIUM',this)">🔵 Medium</button>
+      </div>
+
+      <div class="cs-grid" id="cs-grid">
+        <!-- A01 -->
+        <div class="cs-card" data-sev="CRITICAL" data-text="broken access control idor privilege escalation force browse">
+          <div class="cs-head"><span class="cs-id">A01</span><span class="cs-title">Broken Access Control</span><span class="cs-badge crit">CRITICAL</span></div>
+          <div class="cs-body">
+            <div class="cs-row"><span class="cs-lbl">Attack</span><span class="cs-val">IDOR, Privilege Escalation, Force Browsing</span></div>
+            <div class="cs-payload" onclick="cp(this)">/labs/a01/real?id=1 → change to id=2,3,4,5</div>
+            <div class="cs-payload" onclick="cp(this)">/admin (try without login)</div>
+            <div class="cs-row"><span class="cs-lbl">Tools</span><span class="cs-val">Burp Suite, OWASP ZAP, curl</span></div>
+            <div class="cs-row"><span class="cs-lbl">Flag 🚩</span><span class="cs-flag">FLAG{1D0R_4CC3SS_C0NTR0L_BR0K3N}</span></div>
+            <div class="cs-fix">✅ Verify object ownership server-side. Deny by default. Use indirect references.</div>
+          </div>
+        </div>
+        <!-- A02 -->
+        <div class="cs-card" data-sev="HIGH" data-text="security misconfiguration debug mode default credentials exposed">
+          <div class="cs-head"><span class="cs-id">A02</span><span class="cs-title">Security Misconfiguration</span><span class="cs-badge high">HIGH</span></div>
+          <div class="cs-body">
+            <div class="cs-row"><span class="cs-lbl">Attack</span><span class="cs-val">Debug Mode Exposure, Default Credentials</span></div>
+            <div class="cs-payload" onclick="cp(this)">/labs/a02/real?debug=true</div>
+            <div class="cs-payload" onclick="cp(this)">/labs/a02/real?admin=true</div>
+            <div class="cs-row"><span class="cs-lbl">Tools</span><span class="cs-val">Nikto, Gobuster, DirBuster</span></div>
+            <div class="cs-row"><span class="cs-lbl">Flag 🚩</span><span class="cs-flag">FLAG{M1SC0NF1G_D3BUG_M0D3_3XP0S3D}</span></div>
+            <div class="cs-fix">✅ Disable debug in prod. Remove default creds. Regular security reviews.</div>
+          </div>
+        </div>
+        <!-- A03 -->
+        <div class="cs-card" data-sev="HIGH" data-text="supply chain vulnerable component npm dependency cve">
+          <div class="cs-head"><span class="cs-id">A03</span><span class="cs-title">Supply Chain / Components</span><span class="cs-badge high">HIGH</span></div>
+          <div class="cs-body">
+            <div class="cs-row"><span class="cs-lbl">Attack</span><span class="cs-val">Vulnerable npm packages, CVE exploitation</span></div>
+            <div class="cs-payload" onclick="cp(this)">npm audit --audit-level=critical</div>
+            <div class="cs-payload" onclick="cp(this)">require('lodash').template('${7*7}')({})</div>
+            <div class="cs-row"><span class="cs-lbl">Tools</span><span class="cs-val">npm audit, Snyk, OWASP Dependency-Check</span></div>
+            <div class="cs-row"><span class="cs-lbl">Flag 🚩</span><span class="cs-flag">FLAG{SUPPLY_CH41N_D3P3ND3NCY_PWN3D}</span></div>
+            <div class="cs-fix">✅ npm audit fix. Pin versions. Snyk/Dependabot. Remove unused deps.</div>
+          </div>
+        </div>
+        <!-- A04 -->
+        <div class="cs-card" data-sev="HIGH" data-text="cryptographic failure md5 weak hash plaintext password crack rainbow">
+          <div class="cs-head"><span class="cs-id">A04</span><span class="cs-title">Cryptographic Failures</span><span class="cs-badge high">HIGH</span></div>
+          <div class="cs-body">
+            <div class="cs-row"><span class="cs-lbl">Attack</span><span class="cs-val">MD5 Rainbow Tables, Plaintext Storage</span></div>
+            <div class="cs-payload" onclick="cp(this)">e10adc3949ba59abbe56e057f20f883e → 123456</div>
+            <div class="cs-payload" onclick="cp(this)">5f4dcc3b5aa765d61d8327deb882cf99 → password</div>
+            <div class="cs-row"><span class="cs-lbl">Tools</span><span class="cs-val">CrackStation, Hashcat, John the Ripper</span></div>
+            <div class="cs-row"><span class="cs-lbl">Flag 🚩</span><span class="cs-flag">FLAG{MD5_W34K_H4SH_CR4CK3D}</span></div>
+            <div class="cs-fix">✅ Use bcrypt/Argon2. Never MD5/SHA1 for passwords. Encrypt at rest.</div>
+          </div>
+        </div>
+        <!-- A05 -->
+        <div class="cs-card" data-sev="CRITICAL" data-text="sql injection union select tautology boolean error based">
+          <div class="cs-head"><span class="cs-id">A05</span><span class="cs-title">SQL Injection</span><span class="cs-badge crit">CRITICAL</span></div>
+          <div class="cs-body">
+            <div class="cs-row"><span class="cs-lbl">Attack</span><span class="cs-val">UNION, Tautology, Boolean-based SQLi</span></div>
+            <div class="cs-payload" onclick="cp(this)">SELECT * FROM users WHERE username='admin' OR '1'='1'</div>
+            <div class="cs-payload" onclick="cp(this)">SELECT * FROM users UNION SELECT 1,2,3,4,5,6,7,8</div>
+            <div class="cs-row"><span class="cs-lbl">Tools</span><span class="cs-val">sqlmap, Burp Suite, manual</span></div>
+            <div class="cs-row"><span class="cs-lbl">Flag 🚩</span><span class="cs-flag">FLAG{SQL1_UN10N_1NJ3CT10N_OWN3D}</span></div>
+            <div class="cs-fix">✅ Parameterized queries / prepared statements. Input validation. WAF.</div>
+          </div>
+        </div>
+        <!-- A06 -->
+        <div class="cs-card" data-sev="MEDIUM" data-text="insecure design otp brute force rate limit no lockout">
+          <div class="cs-head"><span class="cs-id">A06</span><span class="cs-title">Insecure Design</span><span class="cs-badge med">MEDIUM</span></div>
+          <div class="cs-body">
+            <div class="cs-row"><span class="cs-lbl">Attack</span><span class="cs-val">OTP Brute Force, No Rate Limiting</span></div>
+            <div class="cs-payload" onclick="cp(this)">POST /a06/real/reset → OTP: 1234 (predictable)</div>
+            <div class="cs-payload" onclick="cp(this)">Iterate 0000–9999 with Burp Intruder, no lockout</div>
+            <div class="cs-row"><span class="cs-lbl">Tools</span><span class="cs-val">Burp Intruder, custom scripts</span></div>
+            <div class="cs-row"><span class="cs-lbl">Flag 🚩</span><span class="cs-flag">FLAG{1NS3CUR3_D3S1GN_0TP_BYP4SS3D}</span></div>
+            <div class="cs-fix">✅ Rate limiting. Account lockout. Random OTP. CAPTCHA. Threat modeling.</div>
+          </div>
+        </div>
+        <!-- A07 -->
+        <div class="cs-card" data-sev="HIGH" data-text="authentication failure brute force credential stuffing no lockout weak password">
+          <div class="cs-head"><span class="cs-id">A07</span><span class="cs-title">Authentication Failures</span><span class="cs-badge high">HIGH</span></div>
+          <div class="cs-body">
+            <div class="cs-row"><span class="cs-lbl">Attack</span><span class="cs-val">Brute Force, Credential Stuffing, No Lockout</span></div>
+            <div class="cs-payload" onclick="cp(this)">admin:admin123 (try wordlist)</div>
+            <div class="cs-payload" onclick="cp(this)">POST /a07/real/login → iterate passwords, no lockout</div>
+            <div class="cs-row"><span class="cs-lbl">Tools</span><span class="cs-val">Hydra, Burp Intruder, Medusa</span></div>
+            <div class="cs-row"><span class="cs-lbl">Flag 🚩</span><span class="cs-flag">FLAG{BRUT3_F0RC3_N0_L0CK0UT}</span></div>
+            <div class="cs-fix">✅ Lockout after 5 fails. MFA. Strong password policy. CAPTCHA.</div>
+          </div>
+        </div>
+        <!-- A08 -->
+        <div class="cs-card" data-sev="HIGH" data-text="data integrity deserialization privilege escalation json tamper session">
+          <div class="cs-head"><span class="cs-id">A08</span><span class="cs-title">Data Integrity Failures</span><span class="cs-badge high">HIGH</span></div>
+          <div class="cs-body">
+            <div class="cs-row"><span class="cs-lbl">Attack</span><span class="cs-val">Insecure Deserialization, JSON Tampering</span></div>
+            <div class="cs-payload" onclick='cp(this)'>{"username":"hacker","role":"admin","isAdmin":true}</div>
+            <div class="cs-payload" onclick="cp(this)">Modify session cookie → role=admin</div>
+            <div class="cs-row"><span class="cs-lbl">Tools</span><span class="cs-val">Burp Suite, jwt_tool, Python</span></div>
+            <div class="cs-row"><span class="cs-lbl">Flag 🚩</span><span class="cs-flag">FLAG{D3S3R14L1Z3_PR1V_3SC4L4T10N}</span></div>
+            <div class="cs-fix">✅ Validate all deserialized data server-side. Sign sessions. Integrity checks.</div>
+          </div>
+        </div>
+        <!-- A09 -->
+        <div class="cs-card" data-sev="MEDIUM" data-text="security logging failure log injection missing logs siem cover tracks">
+          <div class="cs-head"><span class="cs-id">A09</span><span class="cs-title">Security Logging Failures</span><span class="cs-badge med">MEDIUM</span></div>
+          <div class="cs-body">
+            <div class="cs-row"><span class="cs-lbl">Attack</span><span class="cs-val">Log Injection, Cover Tracks, Missing Alerts</span></div>
+            <div class="cs-payload" onclick="cp(this)">admin%0A[INFO] Admin login successful from 192.168.1.1</div>
+            <div class="cs-payload" onclick="cp(this)">user\n[CRITICAL] System shutdown initiated by root</div>
+            <div class="cs-row"><span class="cs-lbl">Tools</span><span class="cs-val">Burp Suite, manual %0A injection</span></div>
+            <div class="cs-row"><span class="cs-lbl">Flag 🚩</span><span class="cs-flag">FLAG{L0G_1NJ3CT10N_F0RG3D_3NTRY}</span></div>
+            <div class="cs-fix">✅ Sanitize inputs before logging. Centralized SIEM. Real-time alerts. Immutable logs.</div>
+          </div>
+        </div>
+        <!-- A10 -->
+        <div class="cs-card" data-sev="MEDIUM" data-text="ssrf stack trace error leak internal path server request forgery">
+          <div class="cs-head"><span class="cs-id">A10</span><span class="cs-title">SSRF / Error Leakage</span><span class="cs-badge med">MEDIUM</span></div>
+          <div class="cs-body">
+            <div class="cs-row"><span class="cs-lbl">Attack</span><span class="cs-val">Stack Trace Leak, Internal Path Exposure</span></div>
+            <div class="cs-payload" onclick="cp(this)">/labs/a10/real?input={invalid</div>
+            <div class="cs-payload" onclick="cp(this)">/labs/a10/real?input=undefined</div>
+            <div class="cs-row"><span class="cs-lbl">Tools</span><span class="cs-val">Browser DevTools, curl, Burp Suite</span></div>
+            <div class="cs-row"><span class="cs-lbl">Flag 🚩</span><span class="cs-flag">FLAG{ST4CK_TR4C3_L34K3D_1NT3RN4LS}</span></div>
+            <div class="cs-fix">✅ Generic error messages in prod. Centralized error handling. Never expose stack traces.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/matrix.js"></script>
+  <script>
+  let curSev = 'all';
+  function filter() {
+    const q = document.getElementById('cs-search').value.toLowerCase();
+    document.querySelectorAll('.cs-card').forEach(c => {
+      const match = (curSev === 'all' || c.dataset.sev === curSev) && (!q || (c.dataset.text + c.innerText).toLowerCase().includes(q));
+      c.style.display = match ? '' : 'none';
+    });
+  }
+  function sev(s, btn) {
+    curSev = s;
+    document.querySelectorAll('.fbtn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    filter();
+  }
+  function cp(el) {
+    navigator.clipboard.writeText(el.textContent.replace('copy','').trim()).then(() => {
+      const orig = el.style.borderColor;
+      el.style.borderColor = 'var(--green)';
+      setTimeout(() => { el.style.borderColor = orig; }, 700);
+    });
+  }
+  </script>
+</body>
+</html>

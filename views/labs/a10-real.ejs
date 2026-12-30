@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><title>A10 Real Lab</title><link rel="stylesheet" href="/css/style.css"></head>
+<body>
+  <canvas id="matrix-bg"></canvas>
+  <%- include('../partials/navbar', { page: '' }) %>
+  <div style="padding-top:80px;max-width:800px;margin:0 auto;padding:80px 2rem 2rem">
+    <div class="lab-id-badge">💥 A10 — REAL LAB: Error Message Leakage</div>
+    <h2 class="lab-page-title" style="font-size:1.5rem;margin:1rem 0">JSON Parser Exception Leak</h2>
+    <div class="alert alert-danger">🚨 This endpoint parses JSON input. Enter invalid JSON (like just typing "hello" or "{broken") to trigger a stack trace leak!</div>
+
+    <div class="card">
+      <form action="/labs/a10/real" method="GET">
+        <div class="form-group">
+          <label class="form-label">Enter JSON Input</label>
+          <input type="text" name="input" class="form-input" placeholder='Try: {broken or just: hello' value="<%= typeof input !== 'undefined' ? input : '' %>">
+        </div>
+        <button type="submit" class="btn btn-danger">💥 Submit (Trigger Error)</button>
+      </form>
+    </div>
+
+    <% if (error) { %>
+    <div class="alert alert-danger" style="margin-top:1rem">🚨 EXCEPTION CAUGHT — Full server internals leaked below!</div>
+    <div class="terminal" style="margin-top:1rem">
+      <div class="terminal-header"><div class="terminal-dot red"></div><div class="terminal-dot yellow"></div><div class="terminal-dot green"></div><span class="terminal-title">stack_trace.log</span></div>
+      <div class="terminal-body">
+        <div class="terminal-line"><span class="danger">Error: <%= error.message %></span></div>
+        <div class="terminal-line"><span class="output"><%= error.stack %></span></div>
+        <div class="terminal-line" style="margin-top:8px"><span class="warn">Type: <%= error.type %></span></div>
+        <div class="terminal-line"><span class="warn">DB Path: <%= error.dbPath %></span></div>
+        <div class="terminal-line"><span class="warn">Server: <%= error.serverVersion %></span></div>
+        <div class="terminal-line"><span class="warn">Framework: <%= error.framework %></span></div>
+        <div class="terminal-line"><span class="danger">🚩 <%= error.flag %></span></div>
+      </div>
+    </div>
+    <% } else if (result) { %>
+    <div class="alert alert-success" style="margin-top:1rem">✅ Valid JSON parsed successfully: <%= JSON.stringify(result) %></div>
+    <% } %>
+
+    <div style="margin-top:2rem"><a href="/labs/a10" class="btn btn-secondary">← Back to Lab</a></div>
+  </div>
+  <script src="/js/matrix.js"></script>
+</body>
+</html>

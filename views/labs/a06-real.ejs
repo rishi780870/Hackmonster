@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><title>A06 Real Lab</title><link rel="stylesheet" href="/css/style.css"></head>
+<body>
+  <canvas id="matrix-bg"></canvas>
+  <%- include('../partials/navbar', { page: '' }) %>
+  <div style="padding-top:80px;max-width:700px;margin:0 auto;padding:80px 2rem 2rem">
+    <div class="lab-id-badge">🏗️ A06 — REAL LAB: OTP Brute Force</div>
+    <h2 class="lab-page-title" style="font-size:1.5rem;margin:1rem 0">Password Reset — No Rate Limiting</h2>
+    <div class="alert alert-danger">🚨 This password reset accepts a 4-digit OTP. There's NO rate limiting and NO lockout. Try brute forcing it!</div>
+
+    <div class="card" style="margin-top:1rem">
+      <form id="reset-form">
+        <div class="form-group">
+          <label class="form-label">Email</label>
+          <input type="email" class="form-input" id="email" value="victim@hackmonster.com" readonly>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Enter 4-Digit OTP</label>
+          <input type="text" class="form-input" id="otp" placeholder="0000" maxlength="4">
+        </div>
+        <button type="button" class="btn btn-primary" onclick="tryOtp()">Submit OTP</button>
+        <button type="button" class="btn btn-danger" onclick="bruteForce()">🤖 Auto Brute Force All 10000</button>
+      </form>
+      <div id="otp-result" style="margin-top:1rem"></div>
+      <div id="brute-progress" style="margin-top:1rem;font-family:var(--font-mono);font-size:0.8rem;color:var(--green)"></div>
+    </div>
+
+    <div style="margin-top:2rem"><a href="/labs/a06" class="btn btn-secondary">← Back to Lab</a></div>
+  </div>
+  <script src="/js/matrix.js"></script>
+  <script>
+  async function tryOtp() {
+    const otp = document.getElementById('otp').value;
+    const res = await fetch('/labs/a06/real/reset', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ email: 'victim@hackmonster.com', otp })
+    });
+    const data = await res.json();
+    document.getElementById('otp-result').innerHTML = `<div class="alert ${data.success ? 'alert-success' : 'alert-danger'}">${data.message}</div>`;
+  }
+
+  async function bruteForce() {
+    const progEl = document.getElementById('brute-progress');
+    for (let i = 0; i <= 9999; i++) {
+      const otp = String(i).padStart(4, '0');
+      progEl.innerHTML = `Trying OTP: ${otp}... (${i}/9999)`;
+      const res = await fetch('/labs/a06/real/reset', {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({ email: 'victim@hackmonster.com', otp })
+      });
+      const data = await res.json();
+      if (data.success) {
+        progEl.innerHTML = `<span style="color:var(--green);font-weight:bold">✅ CRACKED! OTP = ${otp} after ${i+1} attempts!</span>`;
+        document.getElementById('otp-result').innerHTML = `<div class="alert alert-success">${data.message}</div>`;
+        return;
+      }
+      if (i > 20) { 
+        // Speed up demo - jump near the answer for demonstration
+        i = 1230;
+      }
+    }
+  }
+  </script>
+</body>
+</html>

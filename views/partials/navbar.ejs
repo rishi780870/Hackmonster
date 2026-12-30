@@ -1,0 +1,82 @@
+<nav class="navbar">
+  <a href="/" class="navbar-brand">
+    <img src="/images/logo.jpeg" alt="HackMonster" class="navbar-logo">
+    <span class="navbar-title">HACK<span>MONSTER</span></span>
+  </a>
+  <div class="navbar-nav">
+    <a href="/" class="nav-link <%= typeof page !== 'undefined' && page === 'home' ? 'active' : '' %>">🏠 Home</a>
+    <a href="/#labs" class="nav-link">🧪 Labs</a>
+    <a href="/mcq" class="nav-link <%= typeof page !== 'undefined' && page === 'mcq' ? 'active' : '' %>">📝 MCQ</a>
+    <a href="/tools/simulator" class="nav-link <%= typeof page !== 'undefined' && page === 'simulator' ? 'active' : '' %>">⚡ Simulator</a>
+    <a href="/tools/scanner" class="nav-link <%= typeof page !== 'undefined' && page === 'scanner' ? 'active' : '' %>">🔍 Scanner</a>
+    <a href="/daily" class="nav-link <%= typeof page !== 'undefined' && page === 'daily' ? 'active' : '' %>">🎯 Daily</a>
+    <a href="/progress" class="nav-link <%= typeof page !== 'undefined' && page === 'progress' ? 'active' : '' %>">📊 Progress</a>
+    <a href="/leaderboard" class="nav-link <%= typeof page !== 'undefined' && page === 'leaderboard' ? 'active' : '' %>">🏆 Leaderboard</a>
+    <a href="/logs" class="nav-link <%= typeof page !== 'undefined' && page === 'logs' ? 'active' : '' %>">🗒️ Logs</a>
+    <a href="/certificate" class="nav-link <%= typeof page !== 'undefined' && page === 'certificate' ? 'active' : '' %>">🎓 Cert</a>
+    <% if (user && user.isAdmin) { %><a href="/cheatsheet" class="nav-link" style="color:var(--red)">📋 Cheat</a><% } %>
+    <% if (user && user.isAdmin) { %>
+      <a href="/admin" class="nav-link" style="color:var(--red)">🛡️ Admin</a>
+    <% } %>
+
+    <button id="sound-toggle" class="lang-btn" title="Toggle sound" onclick="toggleSound()">🔊</button>
+    <button id="theme-toggle" class="lang-btn" title="Toggle theme" onclick="toggleTheme()">🌙</button>
+
+    <form action="/set-lang" method="POST" class="lang-form">
+      <button type="submit" name="lang" value="en" class="lang-btn <%= lang === 'en' ? 'active' : '' %>">EN</button>
+      <button type="submit" name="lang" value="hinglish" class="lang-btn <%= lang === 'hinglish' ? 'active' : '' %>">HI</button>
+    </form>
+
+    <% if (user) { %>
+      <a href="<% if(user.isAdmin){ %>/admin<% } else { %>/profile/<%= user.username %><% } %>" class="user-badge" style="text-decoration:none;<% if(user.isAdmin){ %>background:rgba(255,34,85,0.15);border-color:#ff2255;color:#ff2255;<% } %>">
+        <% if (user.isAdmin) { %>🔴 ROOT: <%= user.username %><% } else if (user.isGuest) { %>👻 <%= user.username %><% } else { %>🧑‍💻 <%= user.username %><% } %>
+      </a>
+      <a href="/auth/logout" class="btn-logout">Logout</a>
+    <% } else { %>
+      <a href="/auth/login" class="nav-link">Login</a>
+      <a href="/auth/signup" class="btn btn-primary btn-sm">Sign Up</a>
+    <% } %>
+  </div>
+</nav>
+<script src="/js/sound.js"></script>
+<script src="/js/notifications.js"></script>
+<script>
+function toggleSound() {
+  const btn = document.getElementById('sound-toggle');
+  const newState = !window.HMSound.isEnabled();
+  window.HMSound.toggle(newState);
+  btn.textContent = newState ? '🔊' : '🔇';
+}
+document.addEventListener('DOMContentLoaded', () => {
+  const btn = document.getElementById('sound-toggle');
+  if (btn && window.HMSound) btn.textContent = window.HMSound.isEnabled() ? '🔊' : '🔇';
+});
+function applyTheme(theme) {
+  document.documentElement.setAttribute('data-theme', theme);
+  const tBtn = document.getElementById('theme-toggle');
+  if (tBtn) tBtn.textContent = theme === 'light' ? '☀️' : '🌙';
+}
+function toggleTheme() {
+  const current = localStorage.getItem('hm-theme') || 'dark';
+  const next = current === 'dark' ? 'light' : 'dark';
+  localStorage.setItem('hm-theme', next);
+  applyTheme(next);
+}
+applyTheme(localStorage.getItem('hm-theme') || 'dark');
+
+// Global Flag Submit function (used by all lab pages)
+async function submitFlag(labId) {
+  const input = document.getElementById('flag-input-' + labId);
+  if (!input || !input.value.trim()) return;
+  const flag = input.value.trim();
+  const res = await fetch('/labs/flag/submit', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ labId, flag }) });
+  const data = await res.json();
+  const resultEl = document.getElementById('flag-result-' + labId);
+  if (resultEl) {
+    resultEl.style.display = 'block';
+    resultEl.className = 'flag-result ' + (data.ok ? 'flag-success' : 'flag-fail');
+    resultEl.textContent = data.msg;
+    if (data.ok && window.HMSound) window.HMSound.play('success');
+  }
+}
+</script>

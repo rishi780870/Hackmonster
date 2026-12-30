@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>A10: Exceptional Conditions – HackMonster</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <canvas id="matrix-bg"></canvas>
+  <%- include('../partials/navbar', { page: '' }) %>
+
+  <div class="lab-page">
+    <div class="lab-header">
+      <div style="max-width:1400px;margin:0 auto;padding:0 2rem">
+        <div class="lab-id-badge">💥 A10:2021 • MEDIUM SEVERITY</div>
+        <h1 class="lab-page-title">Exceptional Conditions</h1>
+        <div class="lab-page-subtitle">
+          <%= lang === 'hinglish' ? 'Jab application kisi error ko properly handle nahi karta aur stack trace, file paths, ya server info user ko show karta hai — yeh attacker ke liye gold mine hai.' : 'Mishandling of Exceptional Conditions occurs when applications improperly handle errors, exceptions, or unexpected state...' %>
+        </div>
+        <div style="margin-top:1rem;display:flex;gap:.5rem;flex-wrap:wrap">
+          <span class="badge badge-blue">MEDIUM</span>
+          <span class="tag">ERROR LEAK</span><span class="tag">STACK TRACE</span><span class="tag">FAIL OPEN</span><span class="tag">EXCEPTION</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="lab-body">
+      <div class="lab-main-col">
+
+        <div class="lab-section">
+          <div class="lab-section-title"><span class="icon">📖</span> Definition</div>
+          <div class="lab-content">
+            <p>Mishandling of Exceptional Conditions occurs when applications improperly handle errors, exceptions, or unexpected states — leaking sensitive information through error messages or entering insecure states when errors occur.</p>
+          </div>
+        </div>
+
+        <div class="lab-section">
+          <div class="lab-section-title"><span class="icon">⚔️</span> Attack Techniques</div>
+          <div class="lab-content">
+            
+            <p><strong>Stack Trace Exposure</strong></p>
+            <div class="code-block">Full Python/Java/Node stack trace shown to user — reveals file paths, libs</div>
+            <p><strong>Fail-Open on Error</strong></p>
+            <div class="code-block">Exception in auth check → access granted by default (should be denied)</div>
+            <p><strong>Verbose Database Errors</strong></p>
+            <div class="code-block">DB error messages reveal table names, column names, query structure</div>
+            <p><strong>Unhandled Exceptions</strong></p>
+            <div class="code-block">App crashes with 500 error leaking framework and version information</div>
+          </div>
+        </div>
+
+        <div class="lab-section">
+          <div class="lab-section-title"><span class="icon">🎯</span> Vulnerable Parts & Tools</div>
+          <div class="lab-content">
+            <div class="grid-2">
+              <div class="card">
+                <div class="card-title">Common Vulnerable Points</div>
+                <div class="card-desc" style="margin-top:.5rem">
+                  <div style="padding:4px 0;border-bottom:1px solid var(--border);color:var(--gray-light)">→ Stack Trace Exposure</div><div style="padding:4px 0;border-bottom:1px solid var(--border);color:var(--gray-light)">→ Fail-Open on Error</div><div style="padding:4px 0;border-bottom:1px solid var(--border);color:var(--gray-light)">→ Verbose Database Errors</div><div style="padding:4px 0;border-bottom:1px solid var(--border);color:var(--gray-light)">→ Unhandled Exceptions</div>
+                </div>
+              </div>
+              <div class="card">
+                <div class="card-title">Tools Used</div>
+                <div class="card-desc" style="margin-top:.5rem">
+                  <div>🔧 <strong style="color:var(--green)">Burp Suite</strong> – Intercept & Modify</div>
+                  <div>🔧 <strong style="color:var(--green)">OWASP ZAP</strong> – Automated Scanner</div>
+                  <div>🔧 <strong style="color:var(--green)">Nmap</strong> – Service Discovery</div>
+                  <div>🔧 <strong style="color:var(--green)">Nikto</strong> – Web Server Scanner</div>
+                  <div>🔧 <strong style="color:var(--green)">Metasploit</strong> – Exploitation</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        
+        <div class="lab-section">
+          <div class="lab-section-title"><span class="icon">💀</span> Real Practice Lab</div>
+          <div class="lab-content">
+            <div class="alert alert-danger">🔴 LIVE VULNERABLE ENDPOINT — Enter invalid JSON in the input below to trigger an exception and see full server internals leak</div>
+            <a href="/labs/a10/real" target="_blank" class="btn btn-danger" style="margin-top:.5rem">
+              🚀 Open Real Lab in New Tab →
+            </a>
+          </div>
+        </div>
+
+        <div class="lab-section">
+          <div class="lab-section-title"><span class="icon">🛡️</span> Mitigation</div>
+          <div class="lab-content">
+            <div class="alert alert-success">✅ Fix: Show generic error messages to users. Log detailed errors server-side only. Default to deny (fail-secure) on any error in auth/access code. Use global exception handlers.</div>
+          </div>
+        </div>
+
+        <div class="lab-section">
+          <div class="lab-section-title"><span class="icon">🚩</span> Capture The Flag</div>
+          <div class="lab-content">
+            <p>Trigger the JSON parse error to leak the stack trace. Copy the flag and submit it here:</p>
+            <div style="display:flex;gap:8px;margin-top:.75rem">
+              <input type="text" id="flag-input-a10" class="form-input" placeholder="FLAG{...}" style="flex:1">
+              <button class="btn btn-yellow" onclick="captureFlag('a10','flag-input-a10')">🚩 Submit Flag</button>
+            </div>
+            <div id="flag-result" style="margin-top:.75rem"></div>
+          </div>
+        </div>
+
+        <div style="margin-top:2rem">
+          <button id="complete-btn-a10" onclick="markComplete('a10')" class="btn btn-primary" disabled style="opacity:.45;cursor:not-allowed" title="Capture the flag first to complete this lab">✅ Mark Lab Complete</button>
+          <a href="/labs/a09" class="btn btn-secondary" style="margin-left:1rem">← Previous</a>
+          
+        </div>
+      </div>
+
+      <div class="lab-sidebar">
+        <div class="hint-card" style="position:sticky;top:80px">
+          <div class="hint-card-title">💡 HINT</div>
+          <div class="hint-card-body">
+            Read the attack techniques section carefully. Try each technique in a real application using Burp Suite to intercept requests.
+          </div>
+          <button class="hint-toggle" onclick="this.nextElementSibling.style.display='block'">[ MORE ]</button>
+          <div style="display:none;margin-top:.75rem">
+            <div class="hint-card-body" style="color:var(--yellow)">
+              <strong>Real World:</strong> Stack Trace Exposure is the most commonly exploited vector for Exceptional Conditions.<br><br>
+              Search CVE database for "Exceptional Conditions" to find real breaches.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/matrix.js"></script>
+  <script>
+  async function markComplete(labId) {
+    await fetch('/labs/complete/' + labId, { method: 'POST' });
+    const checkRes = await fetch('/gamify/check', { method: 'POST' });
+    const checkData = await checkRes.json();
+    HMToast.show('✅ Lab marked complete!', '✅', 'var(--green)', false);
+    HMToast.processUnlocks(checkData.newUnlocks);
+  }
+  </script>
+</body>
+</html>

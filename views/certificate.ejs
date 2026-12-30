@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Certificate – HackMonster</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    .cert-frame {
+      max-width: 850px; margin: 0 auto;
+      background: linear-gradient(135deg, #0a120a, #0d1a0d);
+      border: 3px solid var(--green);
+      border-radius: 16px;
+      padding: 3rem;
+      position: relative;
+      box-shadow: 0 0 60px rgba(0,255,65,0.2);
+      text-align: center;
+    }
+    .cert-frame::before, .cert-frame::after {
+      content: '';
+      position: absolute;
+      width: 60px; height: 60px;
+      border: 2px solid var(--yellow);
+    }
+    .cert-frame::before { top: 12px; left: 12px; border-right: none; border-bottom: none; }
+    .cert-frame::after { bottom: 12px; right: 12px; border-left: none; border-top: none; }
+    .cert-seal {
+      width: 100px; height: 100px;
+      border-radius: 50%;
+      border: 3px solid var(--yellow);
+      margin: 0 auto 1.5rem;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 2.5rem;
+      box-shadow: 0 0 30px rgba(245,197,24,0.4);
+    }
+    .cert-name {
+      font-family: var(--font-display);
+      font-size: 2rem;
+      color: var(--green);
+      text-shadow: 0 0 20px rgba(0,255,65,0.5);
+      margin: 1rem 0;
+      border-bottom: 2px solid var(--green-dim);
+      display: inline-block;
+      padding-bottom: 8px;
+    }
+    @media print {
+      .navbar, .no-print { display: none !important; }
+      body { background: #050a05 !important; }
+      #matrix-bg { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="matrix-bg"></canvas>
+  <%- include('partials/navbar', { page: 'certificate' }) %>
+
+  <div class="main-content" style="padding-top:80px">
+    <div class="section">
+
+      <% if (!allDone) { %>
+        <div class="alert alert-warning" style="max-width:700px;margin:0 auto 2rem">
+          ⚠️ <%= lang === 'hinglish' ? `Tumne abhi tak ${completedCount}/10 labs complete kiye hain. Certificate unlock karne ke liye saare 10 labs complete karo!` : `You've completed ${completedCount}/10 labs so far. Complete all 10 labs to unlock your certificate!` %>
+        </div>
+        <div style="text-align:center">
+          <a href="/#labs" class="btn btn-primary">🧪 Continue Labs</a>
+        </div>
+      <% } else { %>
+
+      <div class="cert-frame">
+        <div class="cert-seal">🐉</div>
+        <div style="font-family:var(--font-mono);font-size:0.75rem;color:var(--yellow);letter-spacing:4px;margin-bottom:.5rem">CERTIFICATE OF COMPLETION</div>
+        <h1 style="font-family:var(--font-display);font-size:1.8rem;color:var(--white);margin-bottom:1rem">HACK<span style="color:var(--green)">MONSTER</span></h1>
+        <p style="font-family:var(--font-mono);font-size:0.85rem;color:var(--gray-light);margin-bottom:.5rem">This certifies that</p>
+        <div class="cert-name"><%= user.username %></div>
+        <p style="font-family:var(--font-mono);font-size:0.85rem;color:var(--gray-light);margin:1rem 0;line-height:1.8">
+          has successfully completed all <strong style="color:var(--green)">10 OWASP Top 10</strong> security labs,<br>
+          captured <strong style="color:var(--yellow)"><%= flagCount %>/10</strong> exploitation flags,<br>
+          and demonstrated practical knowledge of web application security vulnerabilities.
+        </p>
+        <div style="display:flex;justify-content:space-around;margin-top:2rem;flex-wrap:wrap;gap:1rem">
+          <div>
+            <div style="font-family:var(--font-mono);font-size:0.7rem;color:var(--gray)">DATE ISSUED</div>
+            <div style="color:var(--white);font-family:var(--font-mono)"><%= date %></div>
+          </div>
+          <div>
+            <div style="font-family:var(--font-mono);font-size:0.7rem;color:var(--gray)">CERTIFICATE ID</div>
+            <div style="color:var(--white);font-family:var(--font-mono)">HM-<%= user.id.toString().slice(0,8).toUpperCase() %></div>
+          </div>
+          <div>
+            <div style="font-family:var(--font-mono);font-size:0.7rem;color:var(--gray)">ISSUED BY</div>
+            <div style="color:var(--green);font-family:var(--font-mono)">HackMonster Labs</div>
+          </div>
+        </div>
+        <div style="margin-top:2rem;font-family:var(--font-mono);font-size:0.7rem;color:var(--gray)">
+          &gt; EXPLOIT . LEARN . SECURE _
+        </div>
+      </div>
+
+      <div class="no-print" style="text-align:center;margin-top:2rem">
+        <button onclick="window.print()" class="btn btn-primary">🖨️ Print / Save as PDF</button>
+        <a href="/leaderboard" class="btn btn-secondary" style="margin-left:1rem">🏆 View Leaderboard</a>
+      </div>
+      <% } %>
+
+    </div>
+  </div>
+  <script src="/js/matrix.js"></script>
+</body>
+</html>

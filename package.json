@@ -1,0 +1,26 @@
+{
+  "name": "hackmonster",
+  "version": "1.0.0",
+  "description": "OWASP Top 10 Interactive Cybersecurity Lab by Rishi Kumar",
+  "main": "app.js",
+  "scripts": {
+    "start": "node app.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": ["owasp", "security", "cybersecurity", "education"],
+  "author": "Rishi Kumar",
+  "license": "MIT",
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "ejs": "^6.0.1",
+    "express": "^5.2.1",
+    "express-rate-limit": "^8.5.2",
+    "express-session": "^1.19.0",
+    "helmet": "^8.2.0",
+    "lowdb": "^1.0.0",
+    "morgan": "^1.11.0",
+    "uuid": "^14.0.1"
+  }
+}

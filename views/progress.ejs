@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Progress – HackMonster</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <canvas id="matrix-bg"></canvas>
+  <%- include('partials/navbar', { page: 'progress' }) %>
+
+  <div class="main-content" style="padding-top:80px">
+    <div class="section">
+      <div class="section-header">
+        <div class="section-eyebrow">// YOUR DASHBOARD</div>
+        <h2 class="section-title">Progress <span class="accent">Tracker</span></h2>
+        <p style="font-family:var(--font-mono);font-size:0.8rem;color:var(--gray)">Logged in as: <%= user.username %></p>
+      </div>
+
+      <!-- OVERALL STATS -->
+      <div class="grid-4">
+        <div class="stat-box">
+          <div class="stat-number"><%= totalCompleted %>/10</div>
+          <div class="stat-label">Labs Completed</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-number yellow"><%= completionPercent %>%</div>
+          <div class="stat-label">Lab Completion</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-number"><%= totalMCQCorrect %>/<%= totalMCQ %></div>
+          <div class="stat-label">MCQ Score</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-number yellow"><%= mcqPercent %>%</div>
+          <div class="stat-label">MCQ Accuracy</div>
+        </div>
+      </div>
+
+      <div class="mt-4"></div>
+      <div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:<%= completionPercent %>%"></div></div>
+
+      <!-- FLAGS & ACHIEVEMENTS -->
+      <div class="section-header" style="margin-top:3rem">
+        <div class="section-eyebrow">// HALL OF EXPLOITS</div>
+        <h2 class="section-title">🚩 Flags & <span class="accent-y">Achievements</span></h2>
+      </div>
+      <div id="gamify-content">
+        <div class="alert alert-info">Loading your flags and achievements...</div>
+      </div>
+      <div style="text-align:center;margin-top:1.5rem">
+        <a href="/certificate" class="btn btn-yellow">🎓 View Certificate</a>
+        <a href="/leaderboard" class="btn btn-secondary" style="margin-left:1rem">🏆 Leaderboard</a>
+      </div>
+
+      <!-- LAB BY LAB -->
+      <div class="section-header" style="margin-top:3rem">
+        <div class="section-eyebrow">// LAB STATUS</div>
+        <h2 class="section-title">Lab-by-Lab <span class="accent-y">Breakdown</span></h2>
+      </div>
+      <div class="table-wrap">
+        <table class="hm-table" style="width:100%">
+          <tr><th>Lab ID</th><th>Status</th><th>Visited</th><th>Completed</th><th>Action</th></tr>
+          <% labStats.forEach(lab => { %>
+          <tr>
+            <td class="highlight"><%= lab.id.toUpperCase() %></td>
+            <td>
+              <% if (lab.completed) { %><span class="badge badge-green">✅ Completed</span>
+              <% } else if (lab.visited) { %><span class="badge badge-yellow">🔶 In Progress</span>
+              <% } else { %><span class="badge badge-gray">⬜ Not Started</span><% } %>
+            </td>
+            <td><%= lab.visited ? 'Yes' : 'No' %></td>
+            <td><%= lab.completed ? 'Yes' : 'No' %></td>
+            <td><a href="/labs/<%= lab.id %>" class="btn btn-sm btn-secondary"><%= lab.visited ? 'Continue' : 'Start' %> →</a></td>
+          </tr>
+          <% }) %>
+        </table>
+      </div>
+
+      <!-- MCQ HISTORY -->
+      <div class="section-header" style="margin-top:3rem">
+        <div class="section-eyebrow">// QUIZ HISTORY</div>
+        <h2 class="section-title">Recent MCQ <span class="accent">Attempts</span></h2>
+      </div>
+      <% if (mcqResults.length === 0) { %>
+        <div class="alert alert-info">No MCQ attempts yet. <a href="/mcq" style="color:var(--green)">Take a quiz →</a></div>
+      <% } else { %>
+      <div class="table-wrap">
+        <table class="hm-table" style="width:100%">
+          <tr><th>Date</th><th>Category</th><th>Score</th><th>Percentage</th></tr>
+          <% mcqResults.forEach(r => { %>
+          <tr>
+            <td><%= new Date(r.timestamp).toLocaleString() %></td>
+            <td><%= r.category.toUpperCase() %></td>
+            <td class="highlight"><%= r.score %>/<%= r.total %></td>
+            <td class="<%= r.percentage >= 70 ? 'highlight' : 'danger' %>"><%= r.percentage %>%</td>
+          </tr>
+          <% }) %>
+        </table>
+      </div>
+      <% } %>
+
+      <div class="mt-4"></div>
+      <a href="/mcq" class="btn btn-primary">📝 Take Another Quiz</a>
+      <a href="/#labs" class="btn btn-secondary" style="margin-left:1rem">🧪 Continue Labs</a>
+    </div>
+  </div>
+  <script src="/js/matrix.js"></script>
+  <script>
+  async function loadGamifyStatus() {
+    const res = await fetch('/gamify/status');
+    const data = await res.json();
+    const allFlagIds = ['a01','a02','a03','a04','a05','a06','a07','a08','a09','a10'];
+    let html = '<div class="grid-5" style="margin-bottom:1.5rem">';
+    allFlagIds.forEach(id => {
+      const captured = data.flags.includes(id);
+      html += `<div class="card" style="text-align:center;${captured?'':'opacity:0.4'}">
+        <div style="font-size:1.5rem">${captured ? '🚩' : '🔒'}</div>
+        <div style="font-family:var(--font-mono);font-size:0.7rem;color:${captured?'var(--green)':'var(--gray)'};margin-top:.25rem">${id.toUpperCase()}</div>
+      </div>`;
+    });
+    html += '</div>';
+
+    if (data.achievements.length === 0) {
+      html += '<div class="alert alert-info">No achievements unlocked yet. Start exploiting labs to earn them!</div>';
+    } else {
+      html += '<div class="grid-3">';
+      data.achievements.forEach(a => {
+        html += `<div class="card">
+          <div style="font-size:1.8rem">${a.icon}</div>
+          <div class="card-title" style="margin-top:.5rem">${a.name}</div>
+          <div class="card-desc">${a.desc}</div>
+        </div>`;
+      });
+      html += '</div>';
+    }
+    document.getElementById('gamify-content').innerHTML = html;
+  }
+  loadGamifyStatus();
+  </script>
+</body>
+</html>

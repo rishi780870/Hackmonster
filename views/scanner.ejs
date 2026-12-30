@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vuln Scanner – HackMonster</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    .scanner-box { background:var(--bg-card);border:1px solid var(--border);border-radius:14px;padding:2rem;max-width:800px;margin:0 auto 2rem; }
+    .url-form { display:flex;gap:.75rem;margin-bottom:1.5rem;flex-wrap:wrap; }
+    .url-form input { flex:1;min-width:250px;background:var(--bg-secondary);border:1px solid var(--border);color:var(--white);padding:.75rem 1rem;border-radius:8px;font-family:var(--font-mono);font-size:.9rem;outline:none; }
+    .url-form input:focus { border-color:var(--green); }
+    .progress-bar { height:6px;background:var(--bg-secondary);border-radius:3px;overflow:hidden;margin-bottom:1rem;display:none; }
+    .progress-fill { height:100%;width:0%;background:linear-gradient(90deg,var(--green),var(--blue));border-radius:3px;transition:width .3s; }
+    .scan-status { font-family:var(--font-mono);font-size:.8rem;color:var(--gray);margin-bottom:.5rem;min-height:1.2em; }
+    .result-card { background:var(--bg-secondary);border-radius:10px;border-left:4px solid var(--border);padding:1.25rem;margin-bottom:1rem;opacity:0;transform:translateY(10px);transition:all .3s; }
+    .result-card.show { opacity:1;transform:none; }
+    .result-card.CRITICAL { border-color:var(--red); }
+    .result-card.HIGH { border-color:var(--yellow); }
+    .result-card.MEDIUM { border-color:var(--blue); }
+    .result-card.LOW, .result-card.INFO { border-color:var(--green); }
+    .sev-badge { padding:2px 8px;border-radius:4px;font-family:var(--font-mono);font-size:.68rem;font-weight:700; }
+    .sev-CRITICAL { background:rgba(255,68,68,.15);color:var(--red);border:1px solid var(--red); }
+    .sev-HIGH { background:rgba(245,197,24,.1);color:var(--yellow);border:1px solid var(--yellow); }
+    .sev-MEDIUM { background:rgba(0,170,255,.1);color:var(--blue);border:1px solid var(--blue); }
+    .sev-LOW,.sev-INFO { background:var(--green-glow);color:var(--green);border:1px solid var(--green); }
+    .finding-title { font-family:var(--font-display);font-size:.9rem;margin:.5rem 0 .25rem;color:var(--white); }
+    .finding-param { font-family:var(--font-mono);font-size:.72rem;color:var(--gray);margin-bottom:.5rem; }
+    .finding-desc { font-family:var(--font-mono);font-size:.76rem;color:var(--gray-light);margin-bottom:.5rem; }
+    .finding-fix { font-family:var(--font-mono);font-size:.74rem;color:var(--green);border-top:1px solid var(--border);padding-top:.5rem;margin-top:.5rem; }
+    .summary-row { display:flex;gap:1rem;margin-bottom:1.5rem;flex-wrap:wrap; }
+    .sum-box { flex:1;min-width:100px;background:var(--bg-card);border-radius:8px;border:1px solid var(--border);padding:.85rem;text-align:center; }
+    .sum-num { font-family:var(--font-display);font-size:1.5rem;font-weight:700; }
+    .sum-lbl { font-family:var(--font-mono);font-size:.65rem;color:var(--gray);text-transform:uppercase; }
+    .radar-line { display:flex;align-items:center;gap:.75rem;font-family:var(--font-mono);font-size:.75rem;color:var(--gray);padding:.3rem 0; }
+    .r-bar { flex:1;height:4px;background:var(--bg-secondary);border-radius:2px;overflow:hidden; }
+    .r-fill { height:100%;border-radius:2px; }
+    .disclaimer { background:rgba(245,197,24,.07);border:1px solid rgba(245,197,24,.25);border-radius:8px;padding:.85rem 1.25rem;font-family:var(--font-mono);font-size:.75rem;color:var(--yellow);margin-bottom:1.5rem; }
+  </style>
+</head>
+<body>
+  <canvas id="matrix-bg"></canvas>
+  <%- include('partials/navbar', { page: 'scanner' }) %>
+  <div class="main-content" style="padding-top:80px">
+    <div class="section">
+      <div class="section-header">
+        <div class="section-eyebrow">// EDUCATIONAL VULNERABILITY SCANNER</div>
+        <h2 class="section-title">Vuln <span class="accent-b">Scanner</span></h2>
+        <p style="font-family:var(--font-mono);font-size:.8rem;color:var(--gray)">Simulates a real vulnerability scan. Shows what a scanner output looks like — for educational purposes only.</p>
+      </div>
+
+      <div class="disclaimer">
+        ⚠️ <strong>EDUCATIONAL TOOL ONLY</strong> — This scanner simulates findings for learning purposes. Results are pre-generated and demonstrate what real tools (Nikto, OWASP ZAP, Burp Suite) would show. Do NOT scan targets without permission.
+      </div>
+
+      <div class="scanner-box">
+        <div class="url-form">
+          <input type="text" id="target-url" placeholder="https://target-site.com" value="https://vulnerable-bank.example.com">
+          <button class="btn btn-primary" onclick="startScan()">🔍 Scan Target</button>
+        </div>
+        <div class="progress-bar" id="prog-bar"><div class="progress-fill" id="prog-fill"></div></div>
+        <div class="scan-status" id="scan-status">Enter a URL and click Scan Target to begin.</div>
+      </div>
+
+      <div id="results-area" style="max-width:800px;margin:0 auto;display:none">
+        <div class="summary-row" id="summary-row"></div>
+        <div id="findings-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/matrix.js"></script>
+  <script>
+    const scanSteps = [
+      'Initializing scanner engine...',
+      'Resolving DNS and checking connectivity...',
+      'Crawling pages and detecting endpoints...',
+      'Testing for SQL Injection vulnerabilities...',
+      'Checking HTTP security headers...',
+      'Testing authentication endpoints...',
+      'Scanning for exposed sensitive files...',
+      'Analyzing cookie security settings...',
+      'Testing for open redirects...',
+      'Generating vulnerability report...'
+    ];
+
+    async function startScan() {
+      const url = document.getElementById('target-url').value.trim();
+      if (!url) return;
+
+      const progBar = document.getElementById('prog-bar');
+      const progFill = document.getElementById('prog-fill');
+      const status = document.getElementById('scan-status');
+      const resultsArea = document.getElementById('results-area');
+      document.getElementById('findings-list').innerHTML = '';
+      resultsArea.style.display = 'none';
+      progBar.style.display = 'block';
+      progFill.style.width = '0%';
+
+      for (let i = 0; i < scanSteps.length; i++) {
+        status.textContent = '⟳ ' + scanSteps[i];
+        progFill.style.width = ((i + 1) / scanSteps.length * 85) + '%';
+        await new Promise(r => setTimeout(r, 400 + Math.random() * 300));
+      }
+
+      status.textContent = '⟳ Sending results...';
+      const res = await fetch('/tools/scanner/scan', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url })
+      });
+      const data = await res.json();
+
+      progFill.style.width = '100%';
+      status.textContent = `✅ Scan complete — ${data.findings.length} vulnerabilities found on ${url}`;
+
+      // Summary
+      const sevColors = { CRITICAL: 'var(--red)', HIGH: 'var(--yellow)', MEDIUM: 'var(--blue)', LOW: 'var(--green)', INFO: 'var(--gray)' };
+      document.getElementById('summary-row').innerHTML = [
+        ['CRITICAL', data.summary.critical, 'var(--red)'],
+        ['HIGH', data.summary.high, 'var(--yellow)'],
+        ['MEDIUM', data.summary.medium, 'var(--blue)'],
+        ['LOW/INFO', data.summary.low, 'var(--green)'],
+        ['TOTAL', data.summary.total, 'var(--white)']
+      ].map(([lbl, num, col]) => `<div class="sum-box"><div class="sum-num" style="color:${col}">${num}</div><div class="sum-lbl">${lbl}</div></div>`).join('');
+
+      resultsArea.style.display = 'block';
+      const list = document.getElementById('findings-list');
+
+      data.findings.forEach((f, i) => {
+        const card = document.createElement('div');
+        card.className = 'result-card ' + f.severity;
+        card.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:.5rem">
+            <div>
+              <span class="sev-badge sev-${f.severity}">${f.severity}</span>
+              <span class="badge-gray" style="margin-left:.5rem;font-size:.65rem">CVSS ${f.cvss}</span>
+              <span class="badge-blue" style="margin-left:.5rem;font-size:.65rem">OWASP ${f.owasp}</span>
+            </div>
+          </div>
+          <div class="finding-title">${f.title}</div>
+          <div class="finding-param">📍 Location: <code>${f.param}</code></div>
+          <div class="finding-desc">${f.description}</div>
+          <div class="finding-fix">✅ Fix: ${f.remediation}</div>
+        `;
+        list.appendChild(card);
+        setTimeout(() => card.classList.add('show'), i * 150);
+      });
+
+      setTimeout(() => progBar.style.display = 'none', 1000);
+    }
+  </script>
+</body>
+</html>

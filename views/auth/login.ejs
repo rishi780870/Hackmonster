@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login – HackMonster</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <canvas id="matrix-bg"></canvas>
+  <%- include('../partials/navbar', { page: '' }) %>
+  <div class="auth-wrapper">
+    <div class="auth-card">
+      <div class="auth-logo">
+        <img src="/images/logo.jpeg" alt="HackMonster">
+      </div>
+      <div class="auth-title">ACCESS TERMINAL</div>
+      <div class="auth-sub">> AUTHENTICATE TO CONTINUE _</div>
+
+      <% if (error) { %>
+        <div class="alert alert-danger">❌ <%= error %></div>
+      <% } %>
+
+      <form action="/auth/login" method="POST">
+        <div class="form-group">
+          <label class="form-label">Username</label>
+          <input type="text" name="username" class="form-input" placeholder="enter username" required autocomplete="off">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <input type="password" name="password" class="form-input" placeholder="enter password" required>
+        </div>
+        <button type="submit" class="btn btn-primary w-full" style="justify-content:center;margin-top:.5rem">⚡ Login</button>
+      </form>
+
+      <div class="divider" style="margin:1.5rem 0"></div>
+      <a href="/auth/guest" class="btn btn-yellow w-full" style="justify-content:center;margin-bottom:1rem">👻 Continue as Guest</a>
+      <div style="text-align:center;font-family:var(--font-mono);font-size:0.75rem;color:var(--gray)">
+        No account? <a href="/auth/signup" style="color:var(--green)">Sign Up →</a>
+      </div>
+    </div>
+  </div>
+  <script src="/js/matrix.js"></script>
+</body>
+</html>

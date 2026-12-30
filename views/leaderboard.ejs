@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Leaderboard – HackMonster</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    .rank-1 { color: var(--yellow) !important; text-shadow: 0 0 15px rgba(245,197,24,0.6); }
+    .rank-2 { color: #c0c0c0 !important; }
+    .rank-3 { color: #cd7f32 !important; }
+    .lb-row { transition: all 0.2s; }
+    .lb-row:hover { background: rgba(0,255,65,0.05); }
+  </style>
+</head>
+<body>
+  <canvas id="matrix-bg"></canvas>
+  <%- include('partials/navbar', { page: 'leaderboard' }) %>
+
+  <div class="main-content" style="padding-top:80px">
+    <div class="section">
+      <div class="section-header">
+        <div class="section-eyebrow">// TOP HACKERS</div>
+        <h2 class="section-title">🏆 Hall of <span class="accent-y">Fame</span></h2>
+        <p style="font-family:var(--font-mono);font-size:0.8rem;color:var(--gray-light);margin-top:.5rem">
+          <%= lang === 'hinglish' ? 'Score = Flags×100 + Completed Labs×50 + MCQ Correct Answers' : 'Score formula: Flags×100 + Completed Labs×50 + MCQ Correct Answers' %>
+        </p>
+      </div>
+
+      <div id="leaderboard-content">
+        <div class="terminal">
+          <div class="terminal-header"><div class="terminal-dot red"></div><div class="terminal-dot yellow"></div><div class="terminal-dot green"></div><span class="terminal-title">loading...</span></div>
+          <div class="terminal-body"><div class="terminal-line"><span class="output">Fetching leaderboard data...</span></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/matrix.js"></script>
+  <script>
+  async function loadLeaderboard() {
+    const res = await fetch('/gamify/leaderboard');
+    const data = await res.json();
+    const el = document.getElementById('leaderboard-content');
+
+    if (data.length === 0) {
+      el.innerHTML = `<div class="alert alert-info">No scores yet! <a href="/labs/a01" style="color:var(--green)">Start hacking</a> to top the leaderboard.</div>`;
+      return;
+    }
+
+    let html = '<div class="table-wrap"><table class="hm-table" style="width:100%">';
+    html += '<tr><th>Rank</th><th>Hacker</th><th>🚩 Flags</th><th>🧪 Labs</th><th>📝 MCQ Correct</th><th>⭐ Score</th></tr>';
+    data.forEach((u, i) => {
+      const rank = i + 1;
+      const medal = rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : `#${rank}`;
+      const rankClass = rank <= 3 ? `rank-${rank}` : '';
+      html += `<tr class="lb-row">
+        <td class="${rankClass}" style="font-weight:bold">${medal}</td>
+        <td class="highlight ${rankClass}">${escHtml(u.username)}</td>
+        <td>${u.flagCount}/10</td>
+        <td>${u.completedLabs}/10</td>
+        <td>${u.totalCorrect}/${u.totalQuestions}</td>
+        <td class="${rankClass}" style="font-weight:bold">${u.score}</td>
+      </tr>`;
+    });
+    html += '</table></div>';
+    el.innerHTML = html;
+  }
+  function escHtml(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+  loadLeaderboard();
+  setInterval(loadLeaderboard, 15000);
+  </script>
+</body>
+</html>

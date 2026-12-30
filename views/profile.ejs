@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= profile.username %>'s Profile – HackMonster</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    .profile-hero { display:flex; gap:2rem; align-items:center; margin-bottom:2rem; flex-wrap:wrap; }
+    .profile-avatar { width:90px;height:90px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-size:2.5rem;font-weight:700;border:3px solid var(--green);box-shadow:var(--shadow-green);flex-shrink:0; }
+    .profile-info h2 { font-family:var(--font-display);font-size:1.6rem;margin:0 0 .25rem; }
+    .profile-info p { font-family:var(--font-mono);font-size:.8rem;color:var(--gray);margin:0; }
+    .xp-bar-wrap { height:10px;background:var(--bg-secondary);border-radius:5px;overflow:hidden;margin-top:.5rem; }
+    .xp-bar-fill { height:100%;background:linear-gradient(90deg,var(--green),var(--blue));border-radius:5px;transition:width 1s; }
+    .stats-grid { display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:2rem; }
+    .stat-box { background:var(--bg-card);border:1px solid var(--border);border-radius:10px;padding:1.25rem;text-align:center; }
+    .stat-box .num { font-family:var(--font-display);font-size:1.8rem;font-weight:700;margin-bottom:.25rem; }
+    .stat-box .lbl { font-family:var(--font-mono);font-size:.65rem;color:var(--gray);text-transform:uppercase;letter-spacing:1.5px; }
+    .labs-grid { display:grid;grid-template-columns:repeat(5,1fr);gap:.75rem;margin-bottom:2rem; }
+    .lab-tile { background:var(--bg-card);border-radius:8px;border:1px solid var(--border);padding:.85rem;text-align:center;font-family:var(--font-mono);font-size:.72rem; }
+    .lab-tile.done { border-color:var(--green);background:var(--green-glow); }
+    .lab-tile.flagged { border-color:var(--yellow); }
+    .lab-tile .t-id { font-family:var(--font-display);font-size:.8rem;font-weight:700;margin-bottom:.3rem; }
+    .activity-item { display:flex;gap:.75rem;align-items:flex-start;padding:.6rem 0;border-bottom:1px solid var(--border);font-family:var(--font-mono);font-size:.76rem; }
+    .activity-item .time { color:var(--gray);white-space:nowrap;font-size:.7rem; }
+    @media(max-width:600px){ .stats-grid{grid-template-columns:1fr 1fr;} .labs-grid{grid-template-columns:repeat(2,1fr);} }
+  </style>
+</head>
+<body>
+  <canvas id="matrix-bg"></canvas>
+  <%- include('partials/navbar', { page: 'profile' }) %>
+  <div class="main-content" style="padding-top:80px">
+    <div class="section">
+
+      <!-- Profile Hero -->
+      <div class="profile-hero">
+        <div class="profile-avatar" style="background:var(--green-glow)">
+          <%= profile.username[0].toUpperCase() %>
+        </div>
+        <div class="profile-info" style="flex:1">
+          <div class="section-eyebrow">// HACKER PROFILE</div>
+          <h2 class="section-title" style="margin:0">
+            <%= profile.username %> <span style="font-size:1rem;color:var(--gray)">#<%= rank %></span>
+          </h2>
+          <p>Joined: <%= new Date(profile.joined).toLocaleDateString() %> &nbsp;·&nbsp; XP: <strong style="color:var(--yellow)"><%= xp %></strong></p>
+          <div class="xp-bar-wrap">
+            <div class="xp-bar-fill" id="xpbar" style="width:0%"></div>
+          </div>
+          <p style="margin-top:.3rem;font-size:.68rem;color:var(--gray)">Level <%= Math.floor(xp/500)+1 %> — <%= xp % 500 %>/500 XP to next level</p>
+        </div>
+        <% if (isOwner) { %>
+          <div style="text-align:right">
+            <span class="badge-<%= rank === 1 ? 'yellow' : rank <= 5 ? 'green' : 'gray' %>" style="font-size:.9rem">
+              <%= rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : '🏅' %> Rank #<%= rank %>
+            </span>
+          </div>
+        <% } %>
+      </div>
+
+      <!-- Stats -->
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="num" style="color:var(--green)"><%= labsCompleted %>/10</div>
+          <div class="lbl">Labs Solved</div>
+        </div>
+        <div class="stat-box">
+          <div class="num" style="color:var(--red)"><%= flagsCaptured %></div>
+          <div class="lbl">Flags Captured</div>
+        </div>
+        <div class="stat-box">
+          <div class="num" style="color:var(--blue)"><%= mcqPercent %>%</div>
+          <div class="lbl">MCQ Accuracy</div>
+        </div>
+        <div class="stat-box">
+          <div class="num" style="color:var(--yellow)"><%= dailySolves %></div>
+          <div class="lbl">Daily Challenges</div>
+        </div>
+      </div>
+
+      <!-- Lab Progress -->
+      <div style="margin-bottom:2rem">
+        <h3 style="font-family:var(--font-display);font-size:.85rem;color:var(--green);letter-spacing:2px;margin-bottom:1rem">📊 LAB PROGRESS</h3>
+        <div class="labs-grid">
+          <% labStats.forEach(lab => { %>
+          <a href="/labs/<%= lab.id %>" class="lab-tile <%= lab.flagCaptured ? 'flagged' : lab.completed ? 'done' : '' %>" style="text-decoration:none;color:var(--white)">
+            <div class="t-id" style="color:var(--<%= lab.flagCaptured ? 'yellow' : lab.completed ? 'green' : 'gray' %>)"><%= lab.id.toUpperCase() %></div>
+            <div style="font-size:.65rem;color:var(--gray);margin-bottom:.4rem"><%= lab.name %></div>
+            <div><%= lab.flagCaptured ? '🚩' : lab.completed ? '✅' : lab.visited ? '👁️' : '🔒' %></div>
+            <% if (lab.flagCaptured) { %><div style="color:var(--yellow);font-size:.65rem;margin-top:.3rem">FLAG CAPTURED</div><% } %>
+          </a>
+          <% }) %>
+        </div>
+      </div>
+
+      <!-- Achievements -->
+      <div style="margin-bottom:2rem">
+        <h3 style="font-family:var(--font-display);font-size:.85rem;color:var(--green);letter-spacing:2px;margin-bottom:1rem">🏅 ACHIEVEMENTS</h3>
+        <div style="display:flex;flex-wrap:wrap;gap:.75rem">
+          <% if (labsCompleted >= 1) { %><span class="badge-green">🧪 First Lab</span><% } %>
+          <% if (labsCompleted >= 5) { %><span class="badge-green">🔥 Half Way</span><% } %>
+          <% if (labsCompleted >= 10) { %><span class="badge-yellow">💀 Lab Master</span><% } %>
+          <% if (flagsCaptured >= 1) { %><span class="badge-yellow">🚩 First Flag</span><% } %>
+          <% if (flagsCaptured >= 5) { %><span class="badge-yellow">🏴 Flag Hunter</span><% } %>
+          <% if (flagsCaptured >= 10) { %><span class="badge-red">☠️ Flag God</span><% } %>
+          <% if (mcqPercent >= 80) { %><span class="badge-blue">🧠 MCQ Expert</span><% } %>
+          <% if (dailySolves >= 7) { %><span class="badge-blue">📆 Streak Master</span><% } %>
+          <% if (rank === 1) { %><span class="badge-yellow">👑 #1 Hacker</span><% } %>
+          <% if (labsCompleted === 0 && flagsCaptured === 0) { %><span class="badge-gray">🔒 Just Started</span><% } %>
+        </div>
+      </div>
+
+      <!-- Recent Activity -->
+      <div>
+        <h3 style="font-family:var(--font-display);font-size:.85rem;color:var(--green);letter-spacing:2px;margin-bottom:.75rem">📡 RECENT ACTIVITY</h3>
+        <% if (!recentLogs.length) { %>
+          <p style="color:var(--gray);font-family:var(--font-mono);font-size:.8rem">No activity yet.</p>
+        <% } else { %>
+          <% recentLogs.forEach(l => { %>
+          <div class="activity-item">
+            <span class="time"><%= new Date(l.time).toLocaleString() %></span>
+            <span class="<%= l.status >= 400 ? 'text-red' : 'text-green' %>"><%= l.status %></span>
+            <span style="color:var(--white)"><%= l.method %> <span style="color:var(--blue)"><%= l.path %></span></span>
+          </div>
+          <% }) %>
+        <% } %>
+      </div>
+
+    </div>
+  </div>
+  <script src="/js/matrix.js"></script>
+  <script>
+    setTimeout(() => {
+      const bar = document.getElementById('xpbar');
+      if (bar) bar.style.width = (<%= xp % 500 %> / 500 * 100) + '%';
+    }, 200);
+  </script>
+</body>
+</html>

@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><title>A05 SQL Lab</title><link rel="stylesheet" href="/css/style.css">
+<style>
+  body { padding-top:80px; }
+  .sql-editor { font-family:var(--font-mono); font-size:.85rem; width:100%; background:var(--bg-terminal); color:var(--green); border:1px solid var(--border); border-radius:6px; padding:.75rem; resize:vertical; min-height:60px; outline:none; }
+  .sql-editor:focus { border-color:var(--green); }
+  .result-table { width:100%; border-collapse:collapse; font-family:var(--font-mono); font-size:.78rem; margin-top:.75rem; }
+  .result-table th { background:var(--bg-table-header,#111); color:var(--green); padding:7px 10px; border:1px solid var(--border); text-align:left; }
+  .result-table td { padding:7px 10px; border:1px solid var(--border); color:var(--white); }
+  .result-table tr:hover td { background:rgba(0,255,65,0.04); }
+  .chip { display:inline-block; background:rgba(255,40,40,0.15); color:var(--red); border:1px solid var(--red); border-radius:4px; padding:2px 8px; font-size:.7rem; font-family:var(--font-mono); margin:.25rem; cursor:pointer; }
+  .chip:hover { background:rgba(255,40,40,0.3); }
+</style>
+</head>
+<body>
+  <%- include('../partials/navbar', { page: '' }) %>
+  <div style="max-width:900px;margin:0 auto;padding:0 1.5rem 3rem">
+    <div class="lab-id-badge" style="margin-top:1.5rem">💉 A05 — REAL LAB: SQL Injection Playground</div>
+    <h2 class="lab-page-title" style="font-size:1.4rem;margin:.75rem 0">Live SQL Injection</h2>
+    <div class="alert alert-danger">🚨 This endpoint is intentionally vulnerable. Try injecting SQL to dump all users, bypass auth, or use UNION attacks!</div>
+
+    <div class="card" style="margin-top:1.25rem">
+      <div style="margin-bottom:.75rem">
+        <span style="font-family:var(--font-mono);font-size:.75rem;color:var(--gray)">QUICK PAYLOADS — click to load:</span><br>
+        <span class="chip" onclick="setQ(this.innerText)">SELECT * FROM users WHERE username='admin' OR '1'='1'</span>
+        <span class="chip" onclick="setQ(this.innerText)">SELECT * FROM users UNION SELECT 1,2,3,4,5,6,7,8</span>
+        <span class="chip" onclick="setQ(this.innerText)">SELECT * FROM products</span>
+        <span class="chip" onclick="setQ(this.innerText)">SHOW TABLES</span>
+        <span class="chip" onclick="setQ(this.innerText)">SELECT * FROM users WHERE id=1 OR 1=1</span>
+      </div>
+      <textarea id="sql-query" class="sql-editor" rows="3" placeholder="SELECT * FROM users WHERE username='admin'"></textarea>
+      <div style="margin-top:.6rem;display:flex;gap:.5rem;flex-wrap:wrap">
+        <button class="btn btn-danger" onclick="runQuery()">▶ Execute Query</button>
+        <button class="btn btn-secondary" style="font-size:.75rem" onclick="document.getElementById('sql-query').value='';document.getElementById('sql-result').innerHTML=''">🗑️ Clear</button>
+      </div>
+    </div>
+
+    <div id="sql-result" style="margin-top:1.25rem"></div>
+    <div id="sql-flag" style="display:none;margin-top:1rem">
+      <div class="alert alert-danger" style="font-family:var(--font-mono)">
+        💉 SQL Injection successful! You dumped the database.<br>
+        <strong style="color:var(--yellow);font-size:1rem;letter-spacing:1px">FLAG{SQL1_UN10N_1NJ3CT10N_OWN3D}</strong>
+      </div>
+    </div>
+    <div style="margin-top:1.5rem"><a href="/labs/a05" class="btn btn-secondary">← Back to Lab</a></div>
+  </div>
+
+  <script src="/js/matrix.js"></script>
+  <script>
+  function setQ(q) { document.getElementById('sql-query').value = q; }
+
+  async function runQuery() {
+    const q = document.getElementById('sql-query').value.trim();
+    if (!q) return;
+    const el = document.getElementById('sql-result');
+    el.innerHTML = '<div style="font-family:var(--font-mono);color:var(--gray);font-size:.8rem">⚡ Executing...</div>';
+    try {
+      const res = await fetch('/labs/a05/real/query', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ query_input: q }) });
+      const data = await res.json();
+      if (data.error) {
+        el.innerHTML = `<div class="alert alert-danger">❌ ${data.error}</div>`;
+      } else if (data.message) {
+        el.innerHTML = `<div class="alert alert-success">${data.message}</div>`;
+      } else if (data.columns && data.rows) {
+        let html = '';
+        if (data.injectionDetected) {
+          html += `<div class="alert alert-danger" style="margin-bottom:.5rem">🚨 <strong>${data.injectionType}</strong> detected! Data dumped.</div>`;
+          document.getElementById('sql-flag').style.display = 'block';
+        }
+        html += `<div style="font-family:var(--font-mono);font-size:.72rem;color:var(--gray);margin-bottom:.4rem">↳ ${data.rows.length} row(s) returned</div>`;
+        html += '<div style="overflow-x:auto"><table class="result-table"><thead><tr>';
+        data.columns.forEach(c => { html += `<th>${c}</th>`; });
+        html += '</tr></thead><tbody>';
+        data.rows.forEach(row => {
+          html += '<tr>';
+          row.forEach(cell => { html += `<td>${String(cell).replace(/</g,'&lt;')}</td>`; });
+          html += '</tr>';
+        });
+        html += '</tbody></table></div>';
+        el.innerHTML = html;
+      }
+      // Track for achievement
+      fetch('/gamify/track/sql-query', { method:'POST' });
+    } catch(e) {
+      el.innerHTML = `<div class="alert alert-danger">Network error: ${e.message}</div>`;
+    }
+  }
+  document.getElementById('sql-query').addEventListener('keydown', e => {
+    if (e.ctrlKey && e.key === 'Enter') runQuery();
+  });
+  </script>
+</body>
+</html>

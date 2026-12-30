@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>A05: SQL Injection – HackMonster</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    .sql-result { margin-top:1rem; }
+    .injection-banner { background:rgba(255,68,68,0.15); border:1px solid var(--red); border-radius:6px; padding:12px 16px; margin-bottom:1rem; font-family:var(--font-mono); font-size:0.85rem; color:var(--red); }
+    .sql-table { width:100%; border-collapse:collapse; font-family:var(--font-mono); font-size:0.8rem; margin-top:1rem; }
+    .sql-table th { background:#000; color:var(--green); padding:8px 12px; border:1px solid var(--border); text-align:left; }
+    .sql-table td { padding:6px 12px; border:1px solid rgba(0,255,65,0.08); color:var(--gray-light); }
+    .sql-table tr:hover td { background:rgba(0,255,65,0.03); }
+    .example-query { cursor:pointer; padding:8px 12px; background:#000; border:1px solid var(--border); border-radius:4px; margin-bottom:6px; font-family:var(--font-mono); font-size:0.8rem; color:var(--green); transition:all 0.2s; }
+    .example-query:hover { border-color:var(--border-bright); background:var(--green-glow); }
+    .example-query .desc { color:var(--gray); font-size:0.72rem; margin-top:2px; }
+  </style>
+</head>
+<body>
+  <canvas id="matrix-bg"></canvas>
+  <%- include('../partials/navbar', { page: '' }) %>
+
+  <div class="lab-page">
+    <div class="lab-header">
+      <div style="max-width:1400px;margin:0 auto;padding:0 2rem">
+        <div class="lab-id-badge">💉 A05:2021 • CRITICAL SEVERITY</div>
+        <h1 class="lab-page-title">SQL Injection</h1>
+        <div class="lab-page-subtitle">
+          <%= lang === 'hinglish' ? 'Live SQL engine — real queries run karo, tables banao, data dump karo!' : 'Live SQL injection playground — run real queries on a vulnerable database!' %>
+        </div>
+        <div style="margin-top:1rem;display:flex;gap:.5rem;flex-wrap:wrap">
+          <span class="badge badge-red">CRITICAL</span>
+          <span class="tag">UNION-BASED</span><span class="tag">BOOLEAN BLIND</span><span class="tag">TIME-BASED</span><span class="tag">CREATE TABLE</span><span class="tag">DATA DUMP</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="lab-body">
+      <div class="lab-main-col">
+
+        <!-- DEFINITION -->
+        <div class="lab-section">
+          <div class="lab-section-title"><span class="icon">📖</span> Definition</div>
+          <div class="lab-content">
+            <p><strong>SQL Injection (SQLi)</strong> occurs when user-supplied data is incorporated into SQL queries without proper sanitization, allowing attackers to manipulate the query logic.</p>
+            <p>It has been in the OWASP Top 10 since its inception and remains one of the most devastating vulnerabilities — causing massive data breaches including <strong>Heartland Payment Systems ($140M)</strong>, <strong>Sony Pictures (millions of accounts)</strong>, and countless others.</p>
+            <p><% if (lang === 'hinglish') { %>Jab koi application user ka input directly SQL query mein daalta hai bina check kiye, tab attacker apni SQL commands inject kar sakta hai. Example: login form mein <code>' OR '1'='1</code> dalne se saare users ka password bypass ho sakta hai!<% } else { %>When an application concatenates user input directly into SQL without sanitization, an attacker can break out of the intended query and execute arbitrary SQL commands — viewing data, bypassing auth, creating tables, or even executing OS commands.<% } %></p>
+          </div>
+        </div>
+
+        <!-- ATTACK TECHNIQUES -->
+        <div class="lab-section">
+          <div class="lab-section-title"><span class="icon">⚔️</span> Attack Techniques</div>
+          <div class="lab-content">
+            <p><strong>1. Boolean/Tautology Injection</strong></p>
+            <div class="code-block"><span class="cmt">-- Bypass login: always-true condition</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> users <span class="kw">WHERE</span> username=<span class="str">'admin'</span> <span class="kw">AND</span> password=<span class="danger">' OR '1'='1</span>
+<span class="cmt">-- Password check becomes: '' OR TRUE = always passes!</span></div>
+
+            <p><strong>2. UNION-based Injection</strong></p>
+            <div class="code-block"><span class="cmt">-- Extract data from another table by appending UNION</span>
+<span class="kw">SELECT</span> name <span class="kw">FROM</span> products <span class="kw">WHERE</span> id=1
+<span class="kw">UNION</span> <span class="kw">SELECT</span> password <span class="kw">FROM</span> users<span class="danger">--</span>
+<span class="cmt">-- Returns products + ALL user passwords!</span></div>
+
+            <p><strong>3. Time-based Blind Injection</strong></p>
+            <div class="code-block"><span class="cmt">-- Infer data from server response time</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> users <span class="kw">WHERE</span> id=<span class="danger">1; SLEEP(5)--</span>
+<span class="cmt">-- If response delays 5s → injection confirmed!</span></div>
+
+            <p><strong>4. Stacked Queries / DDL Injection</strong></p>
+            <div class="code-block"><span class="cmt">-- Multiple statements (where supported)</span>
+<span class="str">'1; DROP TABLE users; --</span>
+<span class="cmt">-- Can destroy database tables!</span>
+
+<span class="cmt">-- Exfiltrate data</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> users; <span class="kw">SELECT</span> * <span class="kw">FROM</span> admin_secrets;</div>
+          </div>
+        </div>
+
+        <!-- SIMULATION -->
+        <div class="lab-section">
+          <div class="lab-section-title"><span class="icon">⚗️</span> Guided Simulation — Click to Try</div>
+          <div class="lab-content">
+            <p>Click any example to see it load in the SQL terminal below:</p>
+            <div class="grid-2" style="margin:1rem 0">
+              <div>
+                <div class="example-query" onclick="loadQuery('SELECT * FROM users')">
+                  SELECT * FROM users
+                  <div class="desc">Dump all user data from the database</div>
+                </div>
+                <div class="example-query" onclick="loadQuery(`SELECT * FROM users WHERE username='admin' OR '1'='1'`)">
+                  SELECT * FROM users WHERE username='admin' OR '1'='1'
+                  <div class="desc">Tautology injection — always true, returns all rows</div>
+                </div>
+                <div class="example-query" onclick="loadQuery('SELECT * FROM products')">
+                  SELECT * FROM products
+                  <div class="desc">Dump product table with secret keys</div>
+                </div>
+                <div class="example-query" onclick="loadQuery('SHOW TABLES')">
+                  SHOW TABLES
+                  <div class="desc">List all available tables</div>
+                </div>
+              </div>
+              <div>
+                <div class="example-query" onclick="loadQuery('CREATE TABLE hacked (id, victim_name, stolen_data)')">
+                  CREATE TABLE hacked (id, victim_name, stolen_data)
+                  <div class="desc">Create a new table in the database!</div>
+                </div>
+                <div class="example-query" onclick="loadQuery(`INSERT INTO hacked VALUES ('1', 'Admin', 'All secrets stolen')`)">
+                  INSERT INTO hacked VALUES (...)
+                  <div class="desc">Insert data into your created table</div>
+                </div>
+                <div class="example-query" onclick="loadQuery('SELECT * FROM hacked')">
+                  SELECT * FROM hacked
+                  <div class="desc">View data in your custom table</div>
+                </div>
+                <div class="example-query" onclick="loadQuery('SELECT * FROM users WHERE id=1 UNION SELECT username, password, email, role, credit_card, ssn, id FROM users')">
+                  UNION-based extraction
+                  <div class="desc">Extract all sensitive data via UNION</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- REAL SQL LAB -->
+        <div class="lab-section">
+          <div class="lab-section-title"><span class="icon">💀</span> Real SQL Injection Terminal</div>
+          <div class="lab-content">
+            <div class="alert alert-danger">
+              🔴 LIVE VULNERABLE DATABASE — Type any SQL query. No sanitization. No restrictions. This is what a real SQLi vulnerability looks like from the attacker's perspective.
+            </div>
+
+            <div class="terminal">
+              <div class="terminal-header">
+                <div class="terminal-dot red"></div><div class="terminal-dot yellow"></div><div class="terminal-dot green"></div>
+                <span style="color:var(--gray);font-size:0.75rem;font-family:var(--font-mono);margin-left:auto">hackmonster_vuln_db :: connected</span>
+              </div>
+              <div class="terminal-body" style="padding-bottom:0">
+                <div id="query-log" style="max-height:200px;overflow-y:auto;margin-bottom:.5rem">
+                  <div class="terminal-line"><span class="output">-- HackMonster Vulnerable SQL Terminal --</span></div>
+                  <div class="terminal-line"><span class="output">-- Tables: users, products, comments + your custom tables</span></div>
+                  <div class="terminal-line"><span class="output">-- Type any SQL query and press EXECUTE</span></div>
+                </div>
+                <div style="display:flex;gap:8px;align-items:center;border-top:1px solid var(--border);padding-top:.75rem;margin:0 -1.5rem;padding:12px 1.5rem">
+                  <span style="color:var(--green);font-family:var(--font-mono);font-size:0.9rem">SQL&gt;</span>
+                  <input id="sql-input" class="form-input" style="flex:1;background:#000;border-color:var(--border)" placeholder="Enter SQL query..." onkeydown="if(event.key==='Enter')executeSql()">
+                  <button class="btn btn-danger" onclick="executeSql()">EXECUTE 💀</button>
+                  <button class="btn btn-secondary btn-sm" onclick="clearResults()">CLEAR</button>
+                </div>
+              </div>
+            </div>
+
+            <div id="sql-result" class="sql-result"></div>
+          </div>
+        </div>
+
+        <!-- PRACTICE SECTION -->
+        <div class="lab-section">
+          <div class="lab-section-title"><span class="icon">🏋️</span> Practice Challenges</div>
+          <div class="lab-content">
+            <p>No hints here — try to solve these yourself:</p>
+            <div class="grid-2" style="margin-top:1rem">
+              <div class="card">
+                <div class="card-title">Challenge 1 🎯</div>
+                <div class="card-desc">Extract the email and credit card of the user named "charlie" using a SELECT query.</div>
+              </div>
+              <div class="card">
+                <div class="card-title">Challenge 2 🎯</div>
+                <div class="card-desc">Create a table called "my_exfil" with columns (id, data, timestamp) and insert 3 rows.</div>
+              </div>
+              <div class="card">
+                <div class="card-title">Challenge 3 🔥</div>
+                <div class="card-desc">Use a tautology injection to retrieve ALL users regardless of role filter.</div>
+              </div>
+              <div class="card">
+                <div class="card-title">Challenge 4 🔥</div>
+                <div class="card-desc">Find the secret key stored in the products table for the product owned by user_id=1.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- MITIGATION -->
+        <div class="lab-section">
+          <div class="lab-section-title"><span class="icon">🛡️</span> Mitigation</div>
+          <div class="lab-content">
+            <div class="alert alert-success">✅ The ONLY reliable fix: Parameterized Queries (Prepared Statements)</div>
+            <div class="code-block"><span class="cmt">// ❌ VULNERABLE — string concatenation</span>
+<span class="kw">const</span> query = <span class="danger">`SELECT * FROM users WHERE username='${req.body.username}'`</span>;
+db.query(query); <span class="cmt">// INJECT ME!</span>
+
+<span class="cmt">// ✅ SECURE — parameterized query</span>
+<span class="kw">const</span> query = <span class="str">'SELECT * FROM users WHERE username = ?'</span>;
+db.query(query, [req.body.username]); <span class="cmt">// Safe!</span>
+
+<span class="cmt">// ✅ ALSO SECURE — ORM (Sequelize/Prisma)</span>
+User.findOne({ where: { username: req.body.username } });</div>
+            <p><strong>Additional defenses:</strong> WAF, input validation whitelist, least privilege DB user, error suppression in production.</p>
+          </div>
+        </div>
+
+        <!-- FLAG CAPTURE -->
+        <div class="lab-section">
+          <div class="lab-section-title"><span class="icon">🚩</span> Capture The Flag</div>
+          <div class="lab-content">
+            <p>Run <code>SELECT * FROM users</code> and look for a hidden flag in the data, or check the products table secrets!</p>
+            <div style="display:flex;gap:8px;margin-top:.75rem">
+              <input type="text" id="flag-input-a05" class="form-input" placeholder="FLAG{...}" style="flex:1">
+              <button class="btn btn-yellow" onclick="captureFlag('a05','flag-input-a05')">🚩 Submit Flag</button>
+            </div>
+            <div id="flag-result" style="margin-top:.75rem"></div>
+          </div>
+        </div>
+
+        <!-- COMPLETE -->
+        <div style="margin-top:2rem">
+          <button id="complete-btn-a05" onclick="markComplete('a05')" class="btn btn-primary" disabled style="opacity:.45;cursor:not-allowed" title="Capture the flag first to complete this lab">✅ Mark Lab Complete</button>
+          <a href="/labs/a06" class="btn btn-secondary" style="margin-left:1rem">Next Lab: A06 →</a>
+        </div>
+      </div>
+
+      <!-- HINT SIDEBAR -->
+      <div class="lab-sidebar">
+        <div class="hint-card" style="position:sticky;top:80px">
+          <div class="hint-card-title">💡 SQL HINT</div>
+          <div class="hint-card-body">
+            <% if (lang === 'hinglish') { %>
+              SQL terminal mein pehle <code>SHOW TABLES</code> run karo — sab available tables dekh lo. Phir <code>SELECT * FROM users</code> try karo.
+            <% } else { %>
+              Start with <code>SHOW TABLES</code> to see available tables. Then try <code>SELECT * FROM users</code> to dump all user data.
+            <% } %>
+          </div>
+          <button class="hint-toggle" onclick="document.getElementById('sql-hint-extra').style.display='block'">[ MORE HINTS ]</button>
+          <div id="sql-hint-extra" style="display:none;margin-top:.75rem">
+            <div class="hint-card-body" style="color:var(--yellow)">
+              <strong>Tautology:</strong> <code>OR '1'='1</code><br><br>
+              <strong>Create Table:</strong> <code>CREATE TABLE t (a,b)</code><br><br>
+              <strong>UNION:</strong> Same number of columns as original query<br><br>
+              <strong>Comment:</strong> <code>--</code> comments out rest of query
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/matrix.js"></script>
+  <script>
+  function loadQuery(q) {
+    document.getElementById('sql-input').value = q;
+    document.getElementById('sql-input').focus();
+  }
+
+  async function executeSql() {
+    const query = document.getElementById('sql-input').value.trim();
+    if (!query) return;
+
+    // Track query for achievement
+    fetch('/gamify/track/sql-query', { method: 'POST' })
+      .then(r => r.json()).then(d => HMToast.processUnlocks(d.newUnlocks)).catch(()=>{});
+
+    // Add to log
+    const log = document.getElementById('query-log');
+    log.innerHTML += `<div class="terminal-line" style="margin-top:4px"><span style="color:var(--yellow)">SQL&gt;</span> <span style="color:var(--white)">${escHtml(query)}</span></div>`;
+    log.scrollTop = log.scrollHeight;
+
+    const res = await fetch('/labs/a05/real/query', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ query_input: query })
+    });
+    const data = await res.json();
+    renderSqlResult(data, query);
+  }
+
+  function renderSqlResult(data, query) {
+    const el = document.getElementById('sql-result');
+    let html = '';
+
+    if (data.injectionDetected) {
+      html += `<div class="injection-banner">🚨 SQL INJECTION DETECTED! Type: <strong>${data.injectionType}</strong><br>An attacker just exploited this query successfully!</div>`;
+    }
+
+    if (data.error) {
+      html += `<div class="alert alert-danger">❌ Error: ${escHtml(data.error)}</div>`;
+    } else if (data.message) {
+      html += `<div class="alert alert-success">✅ ${escHtml(data.message)}</div>`;
+    } else if (data.rows && data.rows.length > 0) {
+      html += `<div class="alert alert-warning">📊 ${data.rows.length} row(s) returned</div>`;
+      html += '<div class="table-wrap"><table class="sql-table"><thead><tr>';
+      data.columns.forEach(c => { html += `<th>${escHtml(c)}</th>`; });
+      html += '</tr></thead><tbody>';
+      data.rows.forEach(row => {
+        html += '<tr>';
+        row.forEach(cell => { html += `<td>${escHtml(String(cell))}</td>`; });
+        html += '</tr>';
+      });
+      html += '</tbody></table></div>';
+    } else if (data.rows) {
+      html += '<div class="alert alert-info">📭 Query returned 0 rows.</div>';
+    }
+
+    el.innerHTML = html;
+
+    const log = document.getElementById('query-log');
+    if (data.error) {
+      log.innerHTML += `<div class="terminal-line"><span class="error">ERROR: ${escHtml(data.error)}</span></div>`;
+    } else if (data.rows) {
+      log.innerHTML += `<div class="terminal-line"><span class="success">✓ ${data.rows.length} row(s) returned</span></div>`;
+    } else {
+      log.innerHTML += `<div class="terminal-line"><span class="success">✓ ${escHtml(data.message || 'OK')}</span></div>`;
+    }
+    log.scrollTop = log.scrollHeight;
+  }
+
+  function clearResults() {
+    document.getElementById('sql-result').innerHTML = '';
+    document.getElementById('query-log').innerHTML = '<div class="terminal-line"><span class="output">-- Terminal cleared --</span></div>';
+  }
+
+  function escHtml(str) {
+    return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  async function markComplete(labId) {
+    await fetch(`/labs/complete/${labId}`, { method: 'POST' });
+    const checkRes = await fetch('/gamify/check', { method: 'POST' });
+    const checkData = await checkRes.json();
+    HMToast.show('✅ Lab marked complete!', '✅', 'var(--green)', false);
+    HMToast.processUnlocks(checkData.newUnlocks);
+  }
+  </script>
+</body>
+</html>

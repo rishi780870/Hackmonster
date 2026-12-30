@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><title>A07 Real Lab</title><link rel="stylesheet" href="/css/style.css"></head>
+<body>
+  <canvas id="matrix-bg"></canvas>
+  <%- include('../partials/navbar', { page: '' }) %>
+  <div style="padding-top:80px;max-width:700px;margin:0 auto;padding:80px 2rem 2rem">
+    <div class="lab-id-badge">🔐 A07 — REAL LAB: Brute Force Login (No Lockout)</div>
+    <h2 class="lab-page-title" style="font-size:1.5rem;margin:1rem 0">Login Without Rate Limiting</h2>
+    <div class="alert alert-danger">🚨 This login endpoint has NO account lockout. Try guessing credentials — try username: <strong>alice</strong>, password: <strong>alice456</strong></div>
+
+    <div class="card">
+      <div class="form-group">
+        <label class="form-label">Username</label>
+        <input type="text" id="bf-username" class="form-input" placeholder="try: admin, alice, bob, charlie, diana">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input type="text" id="bf-password" class="form-input" placeholder="guess the password">
+      </div>
+      <button class="btn btn-danger" onclick="tryLogin()">💀 Attempt Login</button>
+      <div id="bf-result" style="margin-top:1rem"></div>
+      <div id="bf-attempts" style="margin-top:.5rem;font-family:var(--font-mono);font-size:0.75rem;color:var(--gray)">Attempts: 0</div>
+    </div>
+
+    <div class="card" style="margin-top:1.5rem">
+      <div class="card-title">💡 Real World Impact</div>
+      <div class="card-desc">Without lockout, an attacker can script thousands of login attempts per minute using tools like Hydra. Always implement account lockout after 5-10 failed attempts and add CAPTCHA.</div>
+    </div>
+
+    <div style="margin-top:2rem"><a href="/labs/a07" class="btn btn-secondary">← Back to Lab</a></div>
+  </div>
+  <script src="/js/matrix.js"></script>
+  <script>
+  let attempts = 0;
+  async function tryLogin() {
+    attempts++;
+    document.getElementById('bf-attempts').textContent = `Attempts: ${attempts}`;
+    const username = document.getElementById('bf-username').value;
+    const password = document.getElementById('bf-password').value;
+    const res = await fetch('/labs/a07/real/login', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ username, password })
+    });
+    const data = await res.json();
+    document.getElementById('bf-result').innerHTML = `<div class="alert ${data.success ? 'alert-success' : 'alert-danger'}">${data.message}</div>`;
+  }
+  </script>
+</body>
+</html>

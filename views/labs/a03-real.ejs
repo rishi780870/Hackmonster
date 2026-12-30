@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><title>A03 Real Lab</title><link rel="stylesheet" href="/css/style.css"></head>
+<body>
+  <canvas id="matrix-bg"></canvas>
+  <%- include('../partials/navbar', { page: '' }) %>
+  <div style="padding-top:80px;max-width:800px;margin:0 auto;padding:80px 2rem 2rem">
+    <div class="lab-id-badge">📦 A03 — REAL LAB: Dependency Vulnerability Scan</div>
+    <h2 class="lab-page-title" style="font-size:1.5rem;margin:1rem 0">Simulated npm audit Output</h2>
+    <div class="alert alert-danger">🚨 This simulates scanning a real project's dependencies — exactly what `npm audit` shows in production apps.</div>
+
+    <div class="terminal" style="margin-top:1rem">
+      <div class="terminal-header"><div class="terminal-dot red"></div><div class="terminal-dot yellow"></div><div class="terminal-dot green"></div><span class="terminal-title">npm audit</span></div>
+      <div class="terminal-body">
+        <div class="terminal-line"><span class="prompt">$ </span><span class="cmd">npm audit</span></div>
+        <div class="terminal-line" style="margin-top:8px"><span class="danger">found 4 vulnerabilities (1 critical, 2 high, 1 moderate)</span></div>
+        <div class="terminal-line" style="margin-top:8px"><span class="danger">CRITICAL</span> <span class="output">— lodash &lt;4.17.21 — Prototype Pollution (CVE-2021-23337)</span></div>
+        <div class="terminal-line"><span class="warn">HIGH</span> <span class="output">— minimist &lt;1.2.6 — Prototype Pollution (CVE-2021-44906)</span></div>
+        <div class="terminal-line"><span class="warn">HIGH</span> <span class="output">— node-fetch &lt;2.6.7 — Exposure of sensitive info (CVE-2022-0235)</span></div>
+        <div class="terminal-line"><span class="success">MODERATE</span> <span class="output">— ejs &lt;3.1.7 — Server-Side Template Injection</span></div>
+        <div class="terminal-line" style="margin-top:8px"><span class="prompt">$ </span><span class="cmd">npm audit fix</span></div>
+        <div class="terminal-line"><span class="success">✓ Fixed 3 of 4 vulnerabilities (1 requires manual review)</span></div>
+        <div class="terminal-line" style="margin-top:8px"><span class="danger">🚩 FLAG{SUPPLY_CH41N_D3P3ND3NCY_PWN3D}</span></div>
+        <span class="terminal-cursor"></span>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:1.5rem">
+      <div class="card-title">What This Teaches</div>
+      <div class="card-desc">Every dependency you install can carry hidden vulnerabilities. Run `npm audit` regularly and use tools like Snyk or Dependabot to stay ahead of known CVEs.</div>
+    </div>
+
+    <div style="margin-top:2rem"><a href="/labs/a03" class="btn btn-secondary">← Back to Lab</a></div>
+  </div>
+  <script src="/js/matrix.js"></script>
+</body>
+</html>

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><title>A08 Real Lab</title><link rel="stylesheet" href="/css/style.css"></head>
+<body>
+  <canvas id="matrix-bg"></canvas>
+  <%- include('../partials/navbar', { page: '' }) %>
+  <div style="padding-top:80px;max-width:800px;margin:0 auto;padding:80px 2rem 2rem">
+    <div class="lab-id-badge">📋 A08 — REAL LAB: Insecure Deserialization</div>
+    <h2 class="lab-page-title" style="font-size:1.5rem;margin:1rem 0">Try Tampering with Serialized Data</h2>
+    <div class="alert alert-danger">🚨 Edit the JSON below to escalate your privileges — this simulates how unchecked deserialization allows tampering!</div>
+
+    <div class="card">
+      <div class="form-group">
+        <label class="form-label">Edit Your "Session Object" (try changing role to admin)</label>
+        <textarea id="deser-input" class="form-textarea" rows="4">{"username":"guest","role":"user","isAdmin":false}</textarea>
+      </div>
+      <button class="btn btn-danger" onclick="deserialize()">⚡ Submit & Deserialize</button>
+      <div id="deser-result" style="margin-top:1rem"></div>
+    </div>
+
+    <div class="card" style="margin-top:1.5rem">
+      <div class="card-title">💡 Real World Impact</div>
+      <div class="card-desc">If the server trusts and deserializes this object without re-validating against the database, you've just escalated your own privileges. This exact pattern caused real breaches in Java apps via gadget chains (Apache Commons Collections CVE).</div>
+    </div>
+
+    <div style="margin-top:2rem"><a href="/labs/a08" class="btn btn-secondary">← Back to Lab</a></div>
+  </div>
+  <script src="/js/matrix.js"></script>
+  <script>
+  function deserialize() {
+    const raw = document.getElementById('deser-input').value;
+    const el = document.getElementById('deser-result');
+    try {
+      const obj = JSON.parse(raw);
+      if (obj.role === 'admin' || obj.isAdmin === true) {
+        el.innerHTML = `<div class="alert alert-danger">🚨 PRIVILEGE ESCALATION SUCCESSFUL! Server trusted your tampered object and granted admin access: <code>${JSON.stringify(obj)}</code><br><br>🚩 FLAG{D3S3R14L1Z3_PR1V_3SC4L4T10N}</div>`;
+      } else {
+        el.innerHTML = `<div class="alert alert-info">Object deserialized as regular user: <code>${JSON.stringify(obj)}</code>. Try setting role to "admin"!</div>`;
+      }
+    } catch (e) {
+      el.innerHTML = `<div class="alert alert-danger">❌ Invalid JSON: ${e.message}</div>`;
+    }
+  }
+  </script>
+</body>
+</html>

@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Attack Simulator – HackMonster</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    .sim-tabs { display:flex;gap:.5rem;margin-bottom:2rem;flex-wrap:wrap; }
+    .sim-tab { padding:.5rem 1.25rem;background:var(--bg-secondary);border:1px solid var(--border);border-radius:6px;color:var(--gray);font-family:var(--font-mono);font-size:.8rem;cursor:pointer;transition:all .2s; }
+    .sim-tab.active, .sim-tab:hover { border-color:var(--green);color:var(--green);background:var(--green-glow); }
+    .sim-panel { display:none; }
+    .sim-panel.active { display:block; }
+    .flow-area { display:flex;align-items:center;gap:1.5rem;padding:1.5rem 0;overflow-x:auto;flex-wrap:nowrap; }
+    .node { background:var(--bg-card);border:1px solid var(--border);border-radius:10px;padding:1rem 1.25rem;min-width:130px;text-align:center;flex-shrink:0; }
+    .node .icon { font-size:1.8rem; }
+    .node .label { font-family:var(--font-display);font-size:.65rem;letter-spacing:1px;color:var(--gray);margin-top:.4rem; }
+    .node.attacker { border-color:var(--red);box-shadow:0 0 12px rgba(255,68,68,.2); }
+    .node.server { border-color:var(--green);box-shadow:var(--shadow-green-sm); }
+    .node.db { border-color:var(--blue);box-shadow:var(--shadow-blue); }
+    .node.victim { border-color:var(--yellow); }
+    .arrow { display:flex;flex-direction:column;align-items:center;gap:.3rem;flex-shrink:0; }
+    .arrow-line { height:2px;width:60px;background:var(--border);position:relative;overflow:hidden; }
+    .arrow-line::after { content:'';position:absolute;left:-100%;top:0;height:100%;width:100%;background:var(--green);animation:slideRight 1.5s infinite; }
+    .arrow-line.red::after { background:var(--red); }
+    .arrow-line.blue::after { background:var(--blue); }
+    @keyframes slideRight { to { left:100%; } }
+    .arrow-label { font-family:var(--font-mono);font-size:.65rem;color:var(--gray);white-space:nowrap; }
+    .steps-list { counter-reset:step; }
+    .step-item { display:flex;gap:1rem;margin-bottom:1rem;padding:1rem;background:var(--bg-card);border:1px solid var(--border);border-radius:8px;align-items:flex-start;opacity:0;transform:translateX(-20px);transition:all .4s; }
+    .step-item.show { opacity:1;transform:none; }
+    .step-num { background:var(--green-glow);border:1px solid var(--green);color:var(--green);width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-size:.75rem;flex-shrink:0; }
+    .step-num.red { background:rgba(255,68,68,.1);border-color:var(--red);color:var(--red); }
+    .step-content .title { font-family:var(--font-display);font-size:.8rem;color:var(--white);margin-bottom:.25rem; }
+    .step-content .desc { font-family:var(--font-mono);font-size:.76rem;color:var(--gray); }
+    .payload-box { background:var(--bg-terminal);border:1px solid var(--red);border-radius:6px;padding:.75rem 1rem;font-family:var(--font-mono);font-size:.82rem;color:var(--red);margin:.5rem 0;display:inline-block; }
+    .play-btn { display:flex;align-items:center;gap:.75rem;margin-bottom:1.5rem; }
+  </style>
+</head>
+<body>
+  <canvas id="matrix-bg"></canvas>
+  <%- include('partials/navbar', { page: 'simulator' }) %>
+
+  <div class="main-content" style="padding-top:80px">
+    <div class="section">
+      <div class="section-header">
+        <div class="section-eyebrow">// VISUAL ATTACK SIMULATION</div>
+        <h2 class="section-title">Attack <span class="accent">Simulator</span></h2>
+        <p style="font-family:var(--font-mono);font-size:.8rem;color:var(--gray)">Step-by-step animated visualization of how real attacks work. Educational only.</p>
+      </div>
+
+      <div class="sim-tabs">
+        <div class="sim-tab active" onclick="showSim('idor')">🔑 IDOR</div>
+        <div class="sim-tab" onclick="showSim('sqli')">💉 SQL Injection</div>
+        <div class="sim-tab" onclick="showSim('brute')">🔨 Brute Force</div>
+        <div class="sim-tab" onclick="showSim('clickjack')">🎭 Clickjacking</div>
+        <div class="sim-tab" onclick="showSim('ssrf')">📡 SSRF</div>
+      </div>
+
+      <!-- IDOR -->
+      <div class="sim-panel active" id="sim-idor">
+        <div class="play-btn">
+          <button class="btn btn-primary" onclick="playSteps('idor')">▶ Run Simulation</button>
+          <span style="font-family:var(--font-mono);font-size:.75rem;color:var(--gray)">IDOR — Insecure Direct Object Reference (OWASP A01)</span>
+        </div>
+        <div class="flow-area">
+          <div class="node attacker"><div class="icon">🕵️</div><div class="label">ATTACKER</div></div>
+          <div class="arrow"><div class="arrow-line red"></div><div class="arrow-label">GET /api/user?id=2</div></div>
+          <div class="node server"><div class="icon">🖥️</div><div class="label">WEB SERVER</div></div>
+          <div class="arrow"><div class="arrow-line"></div><div class="arrow-label">SELECT * WHERE id=2</div></div>
+          <div class="node db"><div class="icon">🗄️</div><div class="label">DATABASE</div></div>
+          <div class="arrow"><div class="arrow-line blue"></div><div class="arrow-label">victim's data ←</div></div>
+          <div class="node victim"><div class="icon">😨</div><div class="label">VICTIM DATA</div></div>
+        </div>
+        <div class="steps-list" id="steps-idor">
+          <div class="step-item"><div class="step-num">1</div><div class="step-content"><div class="title">Attacker logs in as user #1</div><div class="desc">Normal login: GET /api/user?id=1 → gets own profile data.</div></div></div>
+          <div class="step-item"><div class="step-num red">2</div><div class="step-content"><div class="title">Attacker changes ID in URL</div><div class="desc">URL tampered: <span class="payload-box">/api/user?id=2</span> — no authorization check on backend!</div></div></div>
+          <div class="step-item"><div class="step-num red">3</div><div class="step-content"><div class="title">Server returns victim's data</div><div class="desc">Response: { name: "Alice", email: "alice@bank.com", balance: "$50,000", account: "GB29 NWBK 6016..." }</div></div></div>
+          <div class="step-item"><div class="step-num">4</div><div class="step-content"><div class="title">FIX: Add server-side authorization</div><div class="desc">if (requestedId !== session.userId && !session.isAdmin) → return 403 Forbidden</div></div></div>
+        </div>
+      </div>
+
+      <!-- SQL Injection -->
+      <div class="sim-panel" id="sim-sqli">
+        <div class="play-btn">
+          <button class="btn btn-primary" onclick="playSteps('sqli')">▶ Run Simulation</button>
+          <span style="font-family:var(--font-mono);font-size:.75rem;color:var(--gray)">SQL Injection — Tautology Attack (OWASP A05)</span>
+        </div>
+        <div class="flow-area">
+          <div class="node attacker"><div class="icon">🕵️</div><div class="label">ATTACKER</div></div>
+          <div class="arrow"><div class="arrow-line red"></div><div class="arrow-label">POST /login</div></div>
+          <div class="node server"><div class="icon">🖥️</div><div class="label">WEB SERVER</div></div>
+          <div class="arrow"><div class="arrow-line red"></div><div class="arrow-label">INJECTED SQL</div></div>
+          <div class="node db"><div class="icon">🗄️</div><div class="label">DATABASE</div></div>
+          <div class="arrow"><div class="arrow-line blue"></div><div class="arrow-label">ALL ROWS ←</div></div>
+          <div class="node attacker" style="min-width:100px"><div class="icon">🔓</div><div class="label">LOGIN OK!</div></div>
+        </div>
+        <div class="steps-list" id="steps-sqli">
+          <div class="step-item"><div class="step-num">1</div><div class="step-content"><div class="title">Vulnerable SQL query</div><div class="desc">SELECT * FROM users WHERE username='?' AND password='?'<br>Developer used string concatenation — no parameterization!</div></div></div>
+          <div class="step-item"><div class="step-num red">2</div><div class="step-content"><div class="title">Attacker injects tautology payload</div><div class="desc">Username: <span class="payload-box">admin' OR '1'='1'--</span><br>Password: anything</div></div></div>
+          <div class="step-item"><div class="step-num red">3</div><div class="step-content"><div class="title">Resulting SQL is always TRUE</div><div class="desc">SELECT * FROM users WHERE username='admin' OR '1'='1'-- AND password='x'<br>→ Returns ALL rows. First row = admin. Login succeeds!</div></div></div>
+          <div class="step-item"><div class="step-num">4</div><div class="step-content"><div class="title">FIX: Use Prepared Statements</div><div class="desc">db.query("SELECT * FROM users WHERE username = ? AND password = ?", [username, password])<br>Parameters never interpreted as SQL code!</div></div></div>
+        </div>
+      </div>
+
+      <!-- Brute Force -->
+      <div class="sim-panel" id="sim-brute">
+        <div class="play-btn">
+          <button class="btn btn-primary" onclick="playSteps('brute')">▶ Run Simulation</button>
+          <span style="font-family:var(--font-mono);font-size:.75rem;color:var(--gray)">Brute Force — No Rate Limiting (OWASP A07)</span>
+        </div>
+        <div class="flow-area">
+          <div class="node attacker"><div class="icon">🤖</div><div class="label">BOT/SCRIPT</div></div>
+          <div class="arrow"><div class="arrow-line red"></div><div class="arrow-label">1000 req/min</div></div>
+          <div class="node server"><div class="icon">🖥️</div><div class="label">NO LOCKOUT</div></div>
+          <div class="arrow"><div class="arrow-line red"></div><div class="arrow-label">try pass #742</div></div>
+          <div class="node db"><div class="icon">🗄️</div><div class="label">DB CHECK</div></div>
+          <div class="arrow"><div class="arrow-line blue"></div><div class="arrow-label">MATCH! ←</div></div>
+          <div class="node attacker" style="min-width:100px"><div class="icon">🔓</div><div class="label">ACCESS!</div></div>
+        </div>
+        <div class="steps-list" id="steps-brute">
+          <div class="step-item"><div class="step-num">1</div><div class="step-content"><div class="title">No lockout, no CAPTCHA, no rate limit</div><div class="desc">Login endpoint accepts unlimited attempts per second. Perfect for automation.</div></div></div>
+          <div class="step-item"><div class="step-num red">2</div><div class="step-content"><div class="title">Attacker uses password wordlist</div><div class="desc">Tools like Hydra, Burp Intruder try thousands of common passwords: <span class="payload-box">rockyou.txt (14M passwords)</span></div></div></div>
+          <div class="step-item"><div class="step-num red">3</div><div class="step-content"><div class="title">Password found in ~742 attempts</div><div class="desc">Password "admin123" found. Account compromised. Takes seconds with automation.</div></div></div>
+          <div class="step-item"><div class="step-num">4</div><div class="step-content"><div class="title">FIX: Rate limiting + lockout + MFA</div><div class="desc">Max 5 attempts → 15min lockout. Add CAPTCHA after 3 fails. Enable 2FA for all admin accounts.</div></div></div>
+        </div>
+      </div>
+
+      <!-- Clickjacking -->
+      <div class="sim-panel" id="sim-clickjack">
+        <div class="play-btn">
+          <button class="btn btn-primary" onclick="playSteps('clickjack')">▶ Run Simulation</button>
+          <span style="font-family:var(--font-mono);font-size:.75rem;color:var(--gray)">Clickjacking — Missing X-Frame-Options (OWASP A02)</span>
+        </div>
+        <div class="flow-area">
+          <div class="node victim"><div class="icon">👤</div><div class="label">VICTIM</div></div>
+          <div class="arrow"><div class="arrow-line"></div><div class="arrow-label">visits evil site</div></div>
+          <div class="node attacker"><div class="icon">😈</div><div class="label">EVIL SITE</div></div>
+          <div class="arrow"><div class="arrow-line red"></div><div class="arrow-label">iframe loads bank</div></div>
+          <div class="node server"><div class="icon">🏦</div><div class="label">BANK SITE</div></div>
+          <div class="arrow"><div class="arrow-line red"></div><div class="arrow-label">invisible click!</div></div>
+          <div class="node victim" style="min-width:100px"><div class="icon">💸</div><div class="label">TRANSFER!</div></div>
+        </div>
+        <div class="steps-list" id="steps-clickjack">
+          <div class="step-item"><div class="step-num">1</div><div class="step-content"><div class="title">Bank site missing X-Frame-Options</div><div class="desc">No header means any website can embed bank.com in an invisible iframe!</div></div></div>
+          <div class="step-item"><div class="step-num red">2</div><div class="step-content"><div class="title">Attacker creates overlay page</div><div class="desc"><span class="payload-box">&lt;iframe src="bank.com/transfer" opacity="0.001"&gt;</span><br>Fake "Win a Prize!" button placed exactly over the "Confirm Transfer" button.</div></div></div>
+          <div class="step-item"><div class="step-num red">3</div><div class="step-content"><div class="title">Victim clicks → bank transfer executes</div><div class="desc">Victim thinks they're clicking a game button. Actually clicking bank's transfer confirmation. Already logged into bank!</div></div></div>
+          <div class="step-item"><div class="step-num">4</div><div class="step-content"><div class="title">FIX: Add header to all responses</div><div class="desc">X-Frame-Options: DENY<br>OR: Content-Security-Policy: frame-ancestors 'none'</div></div></div>
+        </div>
+      </div>
+
+      <!-- SSRF -->
+      <div class="sim-panel" id="sim-ssrf">
+        <div class="play-btn">
+          <button class="btn btn-primary" onclick="playSteps('ssrf')">▶ Run Simulation</button>
+          <span style="font-family:var(--font-mono);font-size:.75rem;color:var(--gray)">SSRF — Server-Side Request Forgery (OWASP A10)</span>
+        </div>
+        <div class="flow-area">
+          <div class="node attacker"><div class="icon">🕵️</div><div class="label">ATTACKER</div></div>
+          <div class="arrow"><div class="arrow-line red"></div><div class="arrow-label">POST url=internal</div></div>
+          <div class="node server"><div class="icon">🖥️</div><div class="label">WEB SERVER</div></div>
+          <div class="arrow"><div class="arrow-line red"></div><div class="arrow-label">fetch(url)!</div></div>
+          <div class="node db"><div class="icon">🔒</div><div class="label">INTERNAL API</div></div>
+          <div class="arrow"><div class="arrow-line blue"></div><div class="arrow-label">secrets ←</div></div>
+          <div class="node attacker" style="min-width:100px"><div class="icon">📦</div><div class="label">EXFILTRATED</div></div>
+        </div>
+        <div class="steps-list" id="steps-ssrf">
+          <div class="step-item"><div class="step-num">1</div><div class="step-content"><div class="title">App fetches user-provided URLs</div><div class="desc">Feature: "Import profile from URL". Server fetches the URL and shows preview. No validation!</div></div></div>
+          <div class="step-item"><div class="step-num red">2</div><div class="step-content"><div class="title">Attacker points URL to internal service</div><div class="desc"><span class="payload-box">url=http://169.254.169.254/latest/meta-data/</span><br>AWS metadata endpoint — only accessible from server!</div></div></div>
+          <div class="step-item"><div class="step-num red">3</div><div class="step-content"><div class="title">Server fetches internal secrets</div><div class="desc">Returns: IAM credentials, instance role, AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY. Full cloud takeover!</div></div></div>
+          <div class="step-item"><div class="step-num">4</div><div class="step-content"><div class="title">FIX: Validate and whitelist URLs</div><div class="desc">Block private IP ranges (10.x, 192.168.x, 169.254.x). Use allowlist of permitted domains. Disable redirects.</div></div></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script src="/js/matrix.js"></script>
+  <script>
+    function showSim(id) {
+      document.querySelectorAll('.sim-panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.sim-tab').forEach(t => t.classList.remove('active'));
+      document.getElementById('sim-' + id).classList.add('active');
+      event.target.classList.add('active');
+    }
+    function playSteps(id) {
+      const steps = document.querySelectorAll('#steps-' + id + ' .step-item');
+      steps.forEach(s => { s.classList.remove('show'); });
+      steps.forEach((s, i) => {
+        setTimeout(() => s.classList.add('show'), i * 600);
+      });
+    }
+  </script>
+</body>
+</html>

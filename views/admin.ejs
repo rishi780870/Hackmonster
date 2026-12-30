@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard – HackMonster</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    /* Admin-specific red accent override */
+    :root { --admin-red: #ff2255; --admin-orange: #ff6b35; --admin-glow: rgba(255,34,85,0.15); }
+    body { border-top: 3px solid var(--admin-red); }
+    .admin-banner { background: linear-gradient(135deg, rgba(255,34,85,0.08) 0%, rgba(255,34,85,0.12) 50%, rgba(255,34,85,0.08) 100%); border: 1px solid var(--admin-red); border-radius: 12px; padding: 1.25rem 1.75rem; margin-bottom: 2rem; display: flex; align-items: center; gap: 1.5rem; box-shadow: 0 0 30px rgba(255,34,85,0.2); }
+    .admin-avatar { width: 56px; height: 56px; background: radial-gradient(circle, #ff2255, #8b0000); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; flex-shrink: 0; box-shadow: 0 0 20px rgba(255,34,85,0.5); }
+    .admin-banner-info { flex: 1; }
+    .admin-banner-title { font-family: var(--font-display); font-size: 1.1rem; color: var(--admin-red); letter-spacing: 3px; margin-bottom: .2rem; }
+    .admin-banner-sub { font-family: var(--font-mono); font-size: .75rem; color: #888; }
+    .admin-badge { background: var(--admin-red); color: #fff; font-family: var(--font-mono); font-size: .65rem; font-weight: 700; letter-spacing: 2px; padding: 4px 10px; border-radius: 4px; text-transform: uppercase; }
+    .admin-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-bottom: 2rem; }
+    .admin-stat { background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; padding: 1.25rem; text-align: center; transition: border-color .2s; }
+    .admin-stat:hover { border-color: var(--admin-red); box-shadow: 0 0 15px var(--admin-glow); }
+    .admin-stat-num { font-family: var(--font-display); font-size: 2rem; font-weight: 700; margin-bottom: .25rem; }
+    .admin-stat-label { font-family: var(--font-mono); font-size: .7rem; color: var(--gray); text-transform: uppercase; letter-spacing: 2px; }
+    .admin-table { width: 100%; border-collapse: collapse; font-family: var(--font-mono); font-size: .8rem; }
+    .admin-table th { background: rgba(255,34,85,0.08); color: var(--admin-red); padding: 8px 12px; border: 1px solid rgba(255,34,85,0.3); text-align: left; font-family: var(--font-display); font-size: .7rem; letter-spacing: 1px; }
+    .admin-table td { padding: 8px 12px; border: 1px solid var(--border); color: var(--white); }
+    .admin-table tr:hover td { background: var(--admin-glow); }
+    .bar-wrap { background: var(--bg-secondary); border-radius: 4px; height: 8px; flex: 1; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 4px; transition: width .5s; }
+    .section-box { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 1.5rem; margin-bottom: 1.5rem; }
+    .section-box h3 { font-family: var(--font-display); font-size: .85rem; color: var(--admin-red); letter-spacing: 2px; margin-bottom: 1rem; padding-bottom: .5rem; border-bottom: 1px solid rgba(255,34,85,0.25); }
+    .admin-quick-actions { display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
+    .admin-action-card { flex: 1; min-width: 160px; background: var(--bg-card); border: 1px solid rgba(255,34,85,0.25); border-radius: 10px; padding: 1rem; text-align: center; cursor: pointer; transition: all .2s; text-decoration: none; }
+    .admin-action-card:hover { border-color: var(--admin-red); box-shadow: 0 0 20px var(--admin-glow); transform: translateY(-2px); }
+    .admin-action-card .aca-icon { font-size: 1.5rem; margin-bottom: .4rem; }
+    .admin-action-card .aca-label { font-family: var(--font-mono); font-size: .7rem; color: var(--gray); text-transform: uppercase; letter-spacing: 1px; }
+    @media(max-width:768px){ .admin-grid { grid-template-columns: 1fr 1fr; } .admin-quick-actions { flex-direction: column; } }
+  </style>
+</head>
+<body>
+  <canvas id="matrix-bg"></canvas>
+  <%- include('partials/navbar', { page: 'admin' }) %>
+  <div class="main-content" style="padding-top:80px">
+    <div class="section">
+      <!-- Admin Banner -->
+      <div class="admin-banner">
+        <div class="admin-avatar">👁️</div>
+        <div class="admin-banner-info">
+          <div class="admin-banner-title">⚠ ROOT ACCESS GRANTED</div>
+          <div class="admin-banner-sub">Logged in as: <strong style="color:#fff"><%= user.username %></strong> &nbsp;|&nbsp; Full system privileges active</div>
+        </div>
+        <span class="admin-badge">🔴 ADMIN</span>
+      </div>
+
+      <div class="section-header">
+        <div class="section-eyebrow" style="color:var(--admin-red)">// SYSTEM CONTROL PANEL</div>
+        <h2 class="section-title"><span style="color:var(--admin-red)">Admin</span> Dashboard</h2>
+      </div>
+
+      <!-- Quick Actions -->
+      <div class="admin-quick-actions">
+        <a href="/logs" class="admin-action-card">
+          <div class="aca-icon">📋</div>
+          <div class="aca-label">View Logs</div>
+        </a>
+        <a href="/leaderboard" class="admin-action-card">
+          <div class="aca-icon">🏆</div>
+          <div class="aca-label">Leaderboard</div>
+        </a>
+        <a href="/labs" class="admin-action-card">
+          <div class="aca-icon">🔬</div>
+          <div class="aca-label">All Labs</div>
+        </a>
+        <a href="/mcq" class="admin-action-card">
+          <div class="aca-icon">📝</div>
+          <div class="aca-label">MCQ Bank</div>
+        </a>
+      </div>
+
+      <!-- Stats -->
+      <div class="admin-grid">
+        <div class="admin-stat">
+          <div class="admin-stat-num" style="color:var(--green)"><%= totalUsers %></div>
+          <div class="admin-stat-label">Total Users</div>
+        </div>
+        <div class="admin-stat">
+          <div class="admin-stat-num" style="color:var(--red)"><%= totalFlags %></div>
+          <div class="admin-stat-label">Flags Captured</div>
+        </div>
+        <div class="admin-stat">
+          <div class="admin-stat-num" style="color:var(--blue)"><%= totalCompleted %></div>
+          <div class="admin-stat-label">Labs Completed</div>
+        </div>
+        <div class="admin-stat">
+          <div class="admin-stat-num" style="color:var(--yellow)"><%= totalMCQ %></div>
+          <div class="admin-stat-label">MCQ Sessions</div>
+        </div>
+      </div>
+
+      <!-- Lab Stats -->
+      <div class="section-box">
+        <h3>📊 LAB COMPLETION RATES</h3>
+        <% labStats.forEach(lab => { %>
+          <div style="display:flex;align-items:center;gap:1rem;margin-bottom:.75rem;font-family:var(--font-mono);font-size:.78rem">
+            <span style="width:50px;color:var(--blue)"><%= lab.id.toUpperCase() %></span>
+            <div class="bar-wrap">
+              <div class="bar-fill" style="width:<%= totalUsers > 0 ? Math.round((lab.completed/Math.max(totalUsers,1))*100) : 0 %>%;background:var(--green)"></div>
+            </div>
+            <span style="color:var(--gray);width:80px"><%= lab.completed %>/<%= totalUsers %> done</span>
+            <span style="color:var(--red);width:70px">🚩 <%= lab.flagsCaptured %> flags</span>
+          </div>
+        <% }) %>
+      </div>
+
+      <!-- User Table -->
+      <div class="section-box">
+        <h3>👥 USER ROSTER</h3>
+        <div style="overflow-x:auto">
+          <table class="admin-table">
+            <thead><tr>
+              <th>USERNAME</th><th>EMAIL</th><th>LABS DONE</th><th>FLAGS</th><th>MCQ SCORE</th><th>ACTION</th>
+            </tr></thead>
+            <tbody>
+              <% userStats.forEach(u => { %>
+              <tr>
+                <td><a href="/profile/<%= u.username %>" style="color:var(--green)">🧑‍💻 <%= u.username %></a></td>
+                <td style="color:var(--gray)"><%= u.email || '—' %></td>
+                <td><span class="badge-green"><%= u.labsCompleted %>/10</span></td>
+                <td><span class="badge-<%= u.flagsCaptured > 0 ? 'yellow' : 'gray' %>">🚩 <%= u.flagsCaptured %></span></td>
+                <td><span class="badge-blue"><%= u.mcqScore %> pts</span></td>
+                <td>
+                  <button onclick="deleteUser('<%= u.username %>')" style="background:none;border:1px solid var(--red);color:var(--red);padding:3px 8px;border-radius:4px;cursor:pointer;font-size:.7rem">DELETE</button>
+                </td>
+              </tr>
+              <% }) %>
+              <% if (!userStats.length) { %><tr><td colspan="6" style="text-align:center;color:var(--gray)">No users yet</td></tr><% } %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Activity Log -->
+      <div class="section-box">
+        <h3>📋 RECENT ACTIVITY (last 50 requests)</h3>
+        <div class="terminal" style="max-width:100%">
+          <div class="terminal-header">
+            <span class="terminal-dot red"></span>
+            <span class="terminal-dot yellow"></span>
+            <span class="terminal-dot green"></span>
+            <span class="terminal-title">system.log</span>
+          </div>
+          <div class="terminal-body" style="max-height:300px;overflow-y:auto;font-size:.75rem">
+            <% logs.forEach(l => { %>
+              <div class="terminal-line">
+                <span class="prompt">[<%= new Date(l.time).toLocaleTimeString() %>]</span>
+                <span class="<%= l.status >= 400 ? 'error' : 'success' %>"><%= l.status %></span>
+                <span class="cmd"><%= l.method %> <%= l.path.slice(0,40) %></span>
+                <span class="output">← <%= l.user %></span>
+              </div>
+            <% }) %>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="admin-toast" style="display:none;position:fixed;bottom:2rem;right:2rem;background:var(--bg-card);border:1px solid var(--border);color:var(--white);padding:1rem 1.5rem;border-radius:8px;font-family:var(--font-mono);font-size:.85rem;z-index:9999"></div>
+  <script src="/js/matrix.js"></script>
+  <script>
+  async function deleteUser(username) {
+    if (!confirm(`Delete user "${username}"? This cannot be undone.`)) return;
+    const res = await fetch('/admin/delete-user', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({username}) });
+    const data = await res.json();
+    const toast = document.getElementById('admin-toast');
+    toast.textContent = data.msg;
+    toast.style.display = 'block';
+    toast.style.borderColor = data.ok ? 'var(--green)' : 'var(--red)';
+    setTimeout(() => { toast.style.display='none'; if(data.ok) location.reload(); }, 2000);
+  }
+  </script>
+</body>
+</html>

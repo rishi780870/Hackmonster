@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>A04: Cryptographic Failures – HackMonster</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <canvas id="matrix-bg"></canvas>
+  <%- include('../partials/navbar', { page: '' }) %>
+
+  <div class="lab-page">
+    <div class="lab-header">
+      <div style="max-width:1400px;margin:0 auto;padding:0 2rem">
+        <div class="lab-id-badge">🔑 A04:2021 • CRITICAL SEVERITY</div>
+        <h1 class="lab-page-title">Cryptographic Failures</h1>
+        <div class="lab-page-subtitle">
+          <%= lang === 'hinglish' ? 'Cryptographic failures tab hote hain jab passwords MD5/SHA1 mein store ho, HTTP use ho HTTPS ki jagah, ya keys hardcoded ho. Rainbow table attack se MD5 passwords 1 second mein crack ho jaate hain.' : 'Cryptographic Failures occur when sensitive data is exposed due to weak encryption, missing encryption, or poor key mana...' %>
+        </div>
+        <div style="margin-top:1rem;display:flex;gap:.5rem;flex-wrap:wrap">
+          <span class="badge badge-red">CRITICAL</span>
+          <span class="tag">MD5 CRACK</span><span class="tag">WEAK CIPHER</span><span class="tag">NO TLS</span><span class="tag">HARDCODED KEY</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="lab-body">
+      <div class="lab-main-col">
+
+        <div class="lab-section">
+          <div class="lab-section-title"><span class="icon">📖</span> Definition</div>
+          <div class="lab-content">
+            <p>Cryptographic Failures occur when sensitive data is exposed due to weak encryption, missing encryption, or poor key management. Previously called "Sensitive Data Exposure" in OWASP 2017.</p>
+          </div>
+        </div>
+
+        <div class="lab-section">
+          <div class="lab-section-title"><span class="icon">⚔️</span> Attack Techniques</div>
+          <div class="lab-content">
+            
+            <p><strong>Weak Hashing</strong></p>
+            <div class="code-block">MD5/SHA-1 for passwords — crackable in seconds with rainbow tables</div>
+            <p><strong>Missing Encryption</strong></p>
+            <div class="code-block">Sensitive data transmitted over HTTP instead of HTTPS</div>
+            <p><strong>Hardcoded Keys</strong></p>
+            <div class="code-block">Encryption keys in source code — anyone with code access has the key</div>
+            <p><strong>ECB Mode</strong></p>
+            <div class="code-block">AES-ECB mode shows patterns — same plaintext = same ciphertext block</div>
+          </div>
+        </div>
+
+        <div class="lab-section">
+          <div class="lab-section-title"><span class="icon">🎯</span> Vulnerable Parts & Tools</div>
+          <div class="lab-content">
+            <div class="grid-2">
+              <div class="card">
+                <div class="card-title">Common Vulnerable Points</div>
+                <div class="card-desc" style="margin-top:.5rem">
+                  <div style="padding:4px 0;border-bottom:1px solid var(--border);color:var(--gray-light)">→ Weak Hashing</div><div style="padding:4px 0;border-bottom:1px solid var(--border);color:var(--gray-light)">→ Missing Encryption</div><div style="padding:4px 0;border-bottom:1px solid var(--border);color:var(--gray-light)">→ Hardcoded Keys</div><div style="padding:4px 0;border-bottom:1px solid var(--border);color:var(--gray-light)">→ ECB Mode</div>
+                </div>
+              </div>
+              <div class="card">
+                <div class="card-title">Tools Used</div>
+                <div class="card-desc" style="margin-top:.5rem">
+                  <div>🔧 <strong style="color:var(--green)">Burp Suite</strong> – Intercept & Modify</div>
+                  <div>🔧 <strong style="color:var(--green)">OWASP ZAP</strong> – Automated Scanner</div>
+                  <div>🔧 <strong style="color:var(--green)">Nmap</strong> – Service Discovery</div>
+                  <div>🔧 <strong style="color:var(--green)">Nikto</strong> – Web Server Scanner</div>
+                  <div>🔧 <strong style="color:var(--green)">Metasploit</strong> – Exploitation</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        
+        <div class="lab-section">
+          <div class="lab-section-title"><span class="icon">💀</span> Real Practice Lab</div>
+          <div class="lab-content">
+            <div class="alert alert-danger">🔴 LIVE VULNERABLE ENDPOINT — Inspect the MD5 hashes exposed below and try to crack them using online rainbow table lookups</div>
+            <a href="/labs/a04/real" target="_blank" class="btn btn-danger" style="margin-top:.5rem">
+              🚀 Open Real Lab in New Tab →
+            </a>
+          </div>
+        </div>
+
+        <div class="lab-section">
+          <div class="lab-section-title"><span class="icon">🛡️</span> Mitigation</div>
+          <div class="lab-content">
+            <div class="alert alert-success">✅ Fix: Use bcrypt/Argon2 for passwords. Enforce HTTPS with HSTS. Store keys in vaults (not code). Use AES-GCM, never ECB. Implement certificate pinning.</div>
+          </div>
+        </div>
+
+        <div class="lab-section">
+          <div class="lab-section-title"><span class="icon">🚩</span> Capture The Flag</div>
+          <div class="lab-content">
+            <p>Crack one of the MD5 hashes to find the pattern. Copy the flag and submit it here:</p>
+            <div style="display:flex;gap:8px;margin-top:.75rem">
+              <input type="text" id="flag-input-a04" class="form-input" placeholder="FLAG{...}" style="flex:1">
+              <button class="btn btn-yellow" onclick="captureFlag('a04','flag-input-a04')">🚩 Submit Flag</button>
+            </div>
+            <div id="flag-result" style="margin-top:.75rem"></div>
+          </div>
+        </div>
+
+        <div style="margin-top:2rem">
+          <button id="complete-btn-a04" onclick="markComplete('a04')" class="btn btn-primary" disabled style="opacity:.45;cursor:not-allowed" title="Capture the flag first to complete this lab">✅ Mark Lab Complete</button>
+          <a href="/labs/a03" class="btn btn-secondary" style="margin-left:1rem">← Previous</a>
+          <a href="/labs/a05" class="btn btn-secondary" style="margin-left:1rem">Next Lab →</a>
+        </div>
+      </div>
+
+      <div class="lab-sidebar">
+        <div class="hint-card" style="position:sticky;top:80px">
+          <div class="hint-card-title">💡 HINT</div>
+          <div class="hint-card-body">
+            Read the attack techniques section carefully. Try each technique in a real application using Burp Suite to intercept requests.
+          </div>
+          <button class="hint-toggle" onclick="this.nextElementSibling.style.display='block'">[ MORE ]</button>
+          <div style="display:none;margin-top:.75rem">
+            <div class="hint-card-body" style="color:var(--yellow)">
+              <strong>Real World:</strong> Weak Hashing is the most commonly exploited vector for Cryptographic Failures.<br><br>
+              Search CVE database for "Cryptographic Failures" to find real breaches.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/matrix.js"></script>
+  <script>
+  async function markComplete(labId) {
+    await fetch('/labs/complete/' + labId, { method: 'POST' });
+    const checkRes = await fetch('/gamify/check', { method: 'POST' });
+    const checkData = await checkRes.json();
+    HMToast.show('✅ Lab marked complete!', '✅', 'var(--green)', false);
+    HMToast.processUnlocks(checkData.newUnlocks);
+  }
+  </script>
+</body>
+</html>

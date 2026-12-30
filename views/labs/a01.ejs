@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>A01: Broken Access Control – HackMonster</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <canvas id="matrix-bg"></canvas>
+  <%- include('../partials/navbar', { page: '' }) %>
+
+  <div class="lab-page">
+    <div class="lab-header">
+      <div style="max-width:1400px;margin:0 auto;padding:0 2rem">
+        <div class="lab-id-badge">🔓 A01:2021 • CRITICAL SEVERITY</div>
+        <h1 class="lab-page-title">Broken Access Control</h1>
+        <div class="lab-page-subtitle">
+          <%= lang === 'hinglish' ? 'URL mein id badlo, dusre users ka data dekho — IDOR exploit karo' : 'Exploit IDOR, privilege escalation, and force browsing in real time' %>
+        </div>
+        <div style="margin-top:1rem;display:flex;gap:.5rem;flex-wrap:wrap">
+          <span class="badge badge-red">CRITICAL</span>
+          <span class="tag">IDOR</span><span class="tag">PRIVILEGE ESCALATION</span><span class="tag">FORCE BROWSING</span><span class="tag">MASS ASSIGNMENT</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="lab-body">
+      <div class="lab-main-col">
+
+        <!-- DEFINITION -->
+        <div class="lab-section">
+          <div class="lab-section-title"><span class="icon">📖</span> Definition</div>
+          <div class="lab-content">
+            <p><strong>Broken Access Control (BAC)</strong> occurs when users can act outside their intended permissions. The application fails to properly enforce what authenticated users are allowed to do.</p>
+            <p>It was ranked <strong>#1 in OWASP 2021</strong> — found in 94% of applications tested. In the 2025 update, it remains the top threat to web application security.</p>
+            <p>
+              <% if (lang === 'hinglish') { %>
+              Simple bhasha mein: agar koi user /api/user/<strong>1</strong> se apna data dekh sakta hai, aur woh /api/user/<strong>2</strong> likhkar doosre ka data dekhe — that's IDOR (Insecure Direct Object Reference), a subset of BAC.
+              <% } else { %>
+              In simple terms: if user A can access <code>/api/user/1</code> (their own data) and also access <code>/api/user/2</code> (user B's data) without any server-side check — that's Broken Access Control.
+              <% } %>
+            </p>
+          </div>
+        </div>
+
+        <!-- ATTACK TECHNIQUES -->
+        <div class="lab-section">
+          <div class="lab-section-title"><span class="icon">⚔️</span> Attack Techniques</div>
+          <div class="lab-content">
+            <p><strong>1. IDOR (Insecure Direct Object Reference)</strong></p>
+            <div class="code-block"><span class="cmt"># Change user ID in URL</span>
+GET /api/profile?id=<span class="danger">1</span>  → Your profile
+GET /api/profile?id=<span class="danger">2</span>  → Someone else's profile!
+
+<span class="cmt"># Change order ID</span>
+GET /orders/<span class="danger">1001</span>  → Your order
+GET /orders/<span class="danger">1002</span>  → Another user's order!</div>
+
+            <p><strong>2. Privilege Escalation</strong></p>
+            <div class="code-block"><span class="cmt"># Horizontal: access peer resources</span>
+User A accesses User B's account
+
+<span class="cmt"># Vertical: access higher privilege</span>
+?role=<span class="danger">admin</span>  (changing URL parameter)
+Cookie: role=<span class="danger">admin</span>  (tampering cookie)</div>
+
+            <p><strong>3. Force Browsing</strong></p>
+            <div class="code-block"><span class="cmt"># Directly accessing hidden admin pages</span>
+/admin          → 403 for normal users?
+/admin/panel    → What if no check?
+/backup.zip     → Exposed backup file!</div>
+
+            <p><strong>4. Mass Assignment</strong></p>
+            <div class="code-block"><span class="cmt"># Sending extra fields in POST</span>
+POST /register
+{<span class="str">"username"</span>: <span class="str">"hacker"</span>, <span class="str">"password"</span>: <span class="str">"123"</span>, <span class="danger">"isAdmin"</span>: <span class="danger">true</span>}
+
+<span class="cmt"># If server binds all params without filtering!</span></div>
+          </div>
+        </div>
+
+        <!-- EXPLOIT METHOD -->
+        <div class="lab-section">
+          <div class="lab-section-title"><span class="icon">💀</span> Exploit Method</div>
+          <div class="lab-content">
+            <p>The standard IDOR exploitation flow:</p>
+            <div class="terminal" style="margin:1rem 0">
+              <div class="terminal-header">
+                <div class="terminal-dot red"></div><div class="terminal-dot yellow"></div><div class="terminal-dot green"></div>
+                <span class="terminal-title">idor_exploit.sh</span>
+              </div>
+              <div class="terminal-body">
+                <div class="terminal-line"><span class="prompt">Step 1 → </span><span class="output">Intercept your own request (Burp Suite)</span></div>
+                <div class="terminal-line"><span class="prompt">Step 2 → </span><span class="output">Find the ID parameter: ?id=42 or /user/42</span></div>
+                <div class="terminal-line"><span class="prompt">Step 3 → </span><span class="output">Change ID: 42 → 1, 2, 3... or try UUIDs</span></div>
+                <div class="terminal-line"><span class="prompt">Step 4 → </span><span class="output">Check if server returns different user's data</span></div>
+                <div class="terminal-line"><span class="prompt">Step 5 → </span><span class="success">🎉 If yes → IDOR confirmed!</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- WHICH PARTS ARE VULNERABLE -->
+        <div class="lab-section">
+          <div class="lab-section-title"><span class="icon">🎯</span> Vulnerable Parts in Web Apps</div>
+          <div class="lab-content">
+            <div class="grid-2">
+              <div>
+                <p><strong>Common Locations:</strong></p>
+                <ul style="margin-left:1.5rem;color:var(--gray-light);line-height:2">
+                  <li>Profile/account pages <code>?user_id=X</code></li>
+                  <li>File download endpoints <code>/download?file=X</code></li>
+                  <li>API endpoints <code>/api/orders/X</code></li>
+                  <li>Admin panels without auth check</li>
+                  <li>Invoice/document access <code>/invoice/X</code></li>
+                  <li>Password reset tokens</li>
+                </ul>
+              </div>
+              <div>
+                <p><strong>Tools Used:</strong></p>
+                <ul style="margin-left:1.5rem;color:var(--gray-light);line-height:2">
+                  <li><strong style="color:var(--green)">Burp Suite</strong> – Intercept & modify requests</li>
+                  <li><strong style="color:var(--green)">Autorize</strong> – Burp plugin for IDOR</li>
+                  <li><strong style="color:var(--green)">ffuf/wfuzz</strong> – Fuzz ID parameters</li>
+                  <li><strong style="color:var(--green)">curl</strong> – Manual testing</li>
+                  <li><strong style="color:var(--green)">OWASP ZAP</strong> – Automated scanner</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- MITIGATION -->
+        <div class="lab-section">
+          <div class="lab-section-title"><span class="icon">🛡️</span> Mitigation</div>
+          <div class="lab-content">
+            <div class="alert alert-success">
+              <strong>✅ Fix:</strong> Implement server-side authorization checks on EVERY request. Never trust client-provided IDs alone.
+            </div>
+            <div class="code-block"><span class="cmt">// ❌ VULNERABLE - No server-side check</span>
+app.get(<span class="str">'/profile'</span>, (req, res) => {
+  const userId = req.query.id; <span class="danger">// Attacker controls this!</span>
+  return db.getUser(userId);
+});
+
+<span class="cmt">// ✅ SECURE - Server-side ownership check</span>
+app.get(<span class="str">'/profile'</span>, requireAuth, (req, res) => {
+  const userId = req.query.id;
+  <span class="kw">if</span> (userId !== req.session.userId) {
+    <span class="kw">return</span> res.status(<span class="danger">403</span>).json({ error: <span class="str">'Forbidden'</span> });
+  }
+  return db.getUser(userId);
+});</div>
+          </div>
+        </div>
+
+        <!-- SIMULATION -->
+        <div class="lab-section">
+          <div class="lab-section-title"><span class="icon">⚗️</span> Guided Simulation</div>
+          <div class="lab-content">
+            <p>Try these pre-built examples to see IDOR in action:</p>
+            <div class="grid-3" style="margin-top:1rem">
+              <div class="card" style="cursor:pointer" onclick="simulateIDOR(1)">
+                <div class="card-title">👤 View User #1</div>
+                <div class="card-desc">Access admin user profile</div>
+                <div class="tag" style="margin-top:.5rem">id=1</div>
+              </div>
+              <div class="card" style="cursor:pointer" onclick="simulateIDOR(3)">
+                <div class="card-title">👤 View User #3</div>
+                <div class="card-desc">Access another user's data</div>
+                <div class="tag" style="margin-top:.5rem">id=3</div>
+              </div>
+              <div class="card" style="cursor:pointer" onclick="simulateIDOR(5)">
+                <div class="card-title">👤 View User #5</div>
+                <div class="card-desc">Dump all sensitive info</div>
+                <div class="tag" style="margin-top:.5rem">id=5</div>
+              </div>
+            </div>
+            <div id="sim-result" style="display:none;margin-top:1rem"></div>
+          </div>
+        </div>
+
+        <!-- PRACTICE -->
+        <div class="lab-section">
+          <div class="lab-section-title"><span class="icon">💻</span> Real Practice Lab — IDOR via URL</div>
+          <div class="lab-content">
+            <div class="alert alert-danger">
+              🔴 LIVE VULNERABLE ENDPOINT — Change the <code>id</code> in the URL below to access other users' data!
+            </div>
+            <div class="url-bar-wrap">
+              <div class="url-bar">
+                <span class="protocol">http://</span>
+                <span class="domain">hackmonster.lab</span>
+                <input class="url-input" id="idor-url" value="/labs/a01/real?id=1" onkeydown="if(event.key==='Enter')goIDOR()">
+                <button class="go-btn" onclick="goIDOR()">GO →</button>
+              </div>
+            </div>
+            <p style="font-family:var(--font-mono);font-size:0.75rem;color:var(--gray);margin-bottom:1rem">
+              💡 Try changing id=1 to id=2, id=3, id=4, id=5 to access different users!
+            </p>
+            <div id="idor-result"></div>
+          </div>
+        </div>
+
+        <!-- FLAG CAPTURE -->
+        <div class="lab-section">
+          <div class="lab-section-title"><span class="icon">🚩</span> Capture The Flag</div>
+          <div class="lab-content">
+            <p>Found the exploit? Submit the flag you discovered while exploring user data above:</p>
+            <div style="display:flex;gap:8px;margin-top:.75rem">
+              <input type="text" id="flag-input-a01" class="form-input" placeholder="FLAG{...}" style="flex:1">
+              <button class="btn btn-yellow" onclick="captureFlag('a01','flag-input-a01')">🚩 Submit Flag</button>
+            </div>
+            <div id="flag-result" style="margin-top:.75rem"></div>
+          </div>
+        </div>
+
+        <!-- COMPLETE BUTTON -->
+        <div style="margin-top:2rem">
+          <button id="complete-btn-a01" onclick="markComplete('a01')" class="btn btn-primary" disabled style="opacity:.45;cursor:not-allowed" title="Capture the flag first to complete this lab">✅ Mark Lab Complete</button>
+          <a href="/labs/a02" class="btn btn-secondary" style="margin-left:1rem">Next Lab: A02 →</a>
+        </div>
+
+      </div>
+
+      <!-- SIDEBAR HINT -->
+      <div class="lab-sidebar">
+        <div class="hint-card" style="position:sticky;top:80px">
+          <div class="hint-card-title">💡 HINT SYSTEM</div>
+          <div id="hint-body" class="hint-card-body">
+            <% if (lang === 'hinglish') { %>
+              URL mein <code>id=1</code> ko change karke dekho ki server kya return karta hai. Har user ka ek alag id hai. Kya server check karta hai ki yeh tera apna data hai?
+            <% } else { %>
+              The server does not verify whether you own the data at the requested ID. Try incrementing the ID parameter and see what user data gets returned.
+            <% } %>
+          </div>
+          <button class="hint-toggle" onclick="showMoreHint()">[ REVEAL MORE ]</button>
+          <div id="hint-extra" style="display:none;margin-top:.75rem">
+            <div class="hint-card-body" style="color:var(--yellow)">
+              Try: <code>id=1</code> → Admin account with credit card and SSN exposed!<br><br>
+              Real attack: An attacker tries ids 1 through 1000 using a script — mass account data theft in minutes.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/matrix.js"></script>
+  <script>
+  async function simulateIDOR(id) {
+    const r = await fetch(`/labs/a01/real?id=${id}`);
+    const html = await r.text();
+    const parser = new DOMParser();
+    const doc = parser.parseFromString(html, 'text/html');
+    const userData = doc.querySelector('#user-data-result');
+    const el = document.getElementById('sim-result');
+    el.style.display = 'block';
+    if (userData) {
+      el.innerHTML = `<div class="alert alert-danger">🔓 IDOR Successful! Accessed User #${id}:<br>${userData.innerHTML}</div>`;
+    } else {
+      el.innerHTML = `<div class="alert alert-warning">⚠️ User #${id} not found (id out of range 1-5)</div>`;
+    }
+  }
+
+  function goIDOR() {
+    const url = document.getElementById('idor-url').value;
+    const idMatch = url.match(/id=(\d+)/);
+    const id = idMatch ? idMatch[1] : 1;
+    fetch('/gamify/track/idor', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ id }) })
+      .then(r => r.json()).then(d => HMToast.processUnlocks(d.newUnlocks)).catch(()=>{});
+    fetch(`/labs/a01/real?id=${id}`)
+      .then(r => r.text())
+      .then(html => {
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(html, 'text/html');
+        const userData = doc.querySelector('#user-data-result');
+        const el = document.getElementById('idor-result');
+        if (userData) {
+          el.innerHTML = `
+            <div class="real-lab-frame">
+              <div class="real-lab-topbar">🔴 LIVE RESPONSE — User #${id} Data Exposed</div>
+              <div class="real-lab-body">${userData.innerHTML}</div>
+            </div>`;
+        } else {
+          el.innerHTML = `<div class="alert alert-warning">⚠️ User #${id} not found. Try 1-5.</div>`;
+        }
+      });
+  }
+
+  async function markComplete(labId) {
+    await fetch(`/labs/complete/${labId}`, { method: 'POST' });
+    const checkRes = await fetch('/gamify/check', { method: 'POST' });
+    const checkData = await checkRes.json();
+    HMToast.show('✅ Lab marked complete!', '✅', 'var(--green)', false);
+    HMToast.processUnlocks(checkData.newUnlocks);
+  }
+
+  function showMoreHint() {
+    document.getElementById('hint-extra').style.display = 'block';
+  }
+  </script>
+</body>
+</html>

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><title>A04 Real Lab</title><link rel="stylesheet" href="/css/style.css"></head>
+<body>
+  <canvas id="matrix-bg"></canvas>
+  <%- include('../partials/navbar', { page: '' }) %>
+  <div style="padding-top:80px;max-width:900px;margin:0 auto;padding:80px 2rem 2rem">
+    <div class="lab-id-badge">🔑 A04 — REAL LAB: Crack Weak Hashes</div>
+    <h2 class="lab-page-title" style="font-size:1.5rem;margin:1rem 0">MD5 Password Cracking</h2>
+    <div class="alert alert-danger">🚨 These passwords are hashed with MD5 — a broken algorithm. Copy any hash and crack it using an online MD5 lookup (e.g. crackstation.net or md5decrypt.net)!</div>
+
+    <div class="table-wrap" style="margin-top:1rem">
+      <table class="hm-table" style="width:100%">
+        <tr><th>Username</th><th>MD5 Hash</th><th>Action</th></tr>
+        <% weakUsers.forEach(u => { %>
+        <tr>
+          <td class="highlight"><%= u.username %></td>
+          <td class="danger" style="font-family:monospace"><%= u.password_hash %></td>
+          <td><button class="btn btn-sm btn-secondary" onclick="navigator.clipboard.writeText('<%= u.password_hash %>')">📋 Copy</button></td>
+        </tr>
+        <% }) %>
+      </table>
+    </div>
+
+    <div class="card" style="margin-top:1.5rem">
+      <div class="card-title">Try It Yourself</div>
+      <div class="card-desc">
+        Paste a hash at <strong style="color:var(--green)">crackstation.net</strong> and watch the plaintext password get revealed instantly. MD5 has no salt protection here, so rainbow tables crack it in milliseconds.
+      </div>
+    </div>
+
+    <div class="alert alert-success" style="margin-top:1rem">
+      🚩 Cracked the admin hash (e10adc3949ba59abbe56e057f20f883e → 123456)? Here's your flag: <strong>FLAG{MD5_W34K_H4SH_CR4CK3D}</strong>
+    </div>
+
+    <div style="margin-top:2rem"><a href="/labs/a04" class="btn btn-secondary">← Back to Lab</a></div>
+  </div>
+  <script src="/js/matrix.js"></script>
+</body>
+</html>

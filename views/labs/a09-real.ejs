@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><title>A09 Real Lab</title><link rel="stylesheet" href="/css/style.css"></head>
+<body>
+  <canvas id="matrix-bg"></canvas>
+  <%- include('../partials/navbar', { page: '' }) %>
+  <div style="padding-top:80px;max-width:800px;margin:0 auto;padding:80px 2rem 2rem">
+    <div class="lab-id-badge">📝 A09 — REAL LAB: Log Injection</div>
+    <h2 class="lab-page-title" style="font-size:1.5rem;margin:1rem 0">Forge Fake Log Entries</h2>
+    <div class="alert alert-danger">🚨 Type a username with newline characters (\n) to inject fake log entries — exactly how attackers cover their tracks!</div>
+
+    <div class="card">
+      <div class="form-group">
+        <label class="form-label">Enter "Username" for Login Attempt Log</label>
+        <input type="text" id="log-input" class="form-input" placeholder='Try: admin%0A[INFO] Admin login successful from trusted IP'>
+      </div>
+      <button class="btn btn-danger" onclick="injectLog()">📝 Log This Attempt</button>
+      <div class="terminal" style="margin-top:1rem">
+        <div class="terminal-header"><div class="terminal-dot red"></div><div class="terminal-dot yellow"></div><div class="terminal-dot green"></div><span class="terminal-title">app.log</span></div>
+        <div class="terminal-body" id="log-output">
+          <div class="terminal-line"><span class="output">[INFO] Server started successfully</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:1.5rem">
+      <div class="card-title">💡 Real World Impact</div>
+      <div class="card-desc">Without sanitizing input before logging, attackers can inject fake "successful login" entries to mislead security teams during an investigation, or break log parsers entirely.</div>
+    </div>
+
+    <div style="margin-top:2rem"><a href="/labs/a09" class="btn btn-secondary">← Back to Lab</a></div>
+  </div>
+  <script src="/js/matrix.js"></script>
+  <script>
+  function injectLog() {
+    const input = document.getElementById('log-input').value || 'unknown';
+    const decoded = decodeURIComponent(input.replace(/%0A/gi, '\n'));
+    const lines = decoded.split('\n');
+    const out = document.getElementById('log-output');
+    lines.forEach((line, i) => {
+      const div = document.createElement('div');
+      div.className = 'terminal-line';
+      if (i === 0) {
+        div.innerHTML = `<span class="warn">[LOGIN ATTEMPT]</span> <span class="output">username=${escHtml(line)}</span>`;
+      } else {
+        div.innerHTML = `<span class="danger">⚠️ INJECTED LINE →</span> <span class="success">${escHtml(line)}</span>`;
+      }
+      out.appendChild(div);
+    });
+    if (lines.length > 1) {
+      const flagDiv = document.createElement('div');
+      flagDiv.className = 'terminal-line';
+      flagDiv.innerHTML = `<span class="danger">🚩 FLAG{L0G_1NJ3CT10N_F0RG3D_3NTRY}</span>`;
+      out.appendChild(flagDiv);
+    }
+    out.scrollTop = out.scrollHeight;
+  }
+  function escHtml(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+  </script>
+</body>
+</html>

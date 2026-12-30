@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Daily Challenge – HackMonster</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    .challenge-card { background:var(--bg-card);border:1px solid var(--border);border-radius:14px;padding:2rem;max-width:700px;margin:0 auto; }
+    .challenge-header { display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:1.5rem;flex-wrap:wrap;gap:.75rem; }
+    .option-btn { width:100%;text-align:left;background:var(--bg-secondary);border:1px solid var(--border);color:var(--white);padding:.9rem 1.25rem;border-radius:8px;cursor:pointer;font-family:var(--font-mono);font-size:.85rem;margin-bottom:.6rem;transition:all .2s; }
+    .option-btn:hover { border-color:var(--green);background:var(--green-glow);color:var(--green); }
+    .option-btn.correct { border-color:var(--green)!important;background:rgba(0,255,65,.15)!important;color:var(--green)!important; }
+    .option-btn.wrong { border-color:var(--red)!important;background:rgba(255,68,68,.1)!important;color:var(--red)!important; }
+    .flag-box { background:var(--bg-secondary);border:2px solid var(--yellow);border-radius:10px;padding:1.25rem;margin-top:1.25rem;text-align:center;display:none; }
+    .flag-code { font-family:var(--font-mono);font-size:1rem;color:var(--yellow);letter-spacing:2px;margin:.75rem 0; }
+    .countdown { font-family:var(--font-display);font-size:.85rem;color:var(--gray);text-align:center;margin-top:1rem; }
+    .diff-badge { padding:3px 10px;border-radius:20px;font-family:var(--font-mono);font-size:.7rem;font-weight:600; }
+    .diff-Easy { background:rgba(0,255,65,.1);border:1px solid var(--green);color:var(--green); }
+    .diff-Medium { background:rgba(0,170,255,.1);border:1px solid var(--blue);color:var(--blue); }
+    .diff-Hard { background:rgba(255,68,68,.1);border:1px solid var(--red);color:var(--red); }
+    .story-box { background:var(--bg-secondary);border-left:3px solid var(--blue);border-radius:0 8px 8px 0;padding:1rem 1.25rem;margin-bottom:1.25rem;font-family:var(--font-mono);font-size:.82rem;color:var(--gray-light); }
+  </style>
+</head>
+<body>
+  <canvas id="matrix-bg"></canvas>
+  <%- include('partials/navbar', { page: 'daily' }) %>
+  <div class="main-content" style="padding-top:80px">
+    <div class="section">
+      <div class="section-header">
+        <div class="section-eyebrow">// DAILY MISSION</div>
+        <h2 class="section-title">Daily <span class="accent-y">Challenge</span></h2>
+        <p style="font-family:var(--font-mono);font-size:.8rem;color:var(--gray)">A new challenge every day. Solve it to earn bonus XP and a secret flag!</p>
+      </div>
+
+      <div class="challenge-card">
+        <div class="challenge-header">
+          <div>
+            <div style="font-family:var(--font-mono);font-size:.7rem;color:var(--gray);margin-bottom:.4rem">TODAY'S CHALLENGE · <%= todayKey %></div>
+            <h3 style="font-family:var(--font-display);font-size:1.3rem;margin:0;color:var(--white)"><%= challenge.title %></h3>
+          </div>
+          <div style="display:flex;gap:.5rem;flex-wrap:wrap;align-items:center">
+            <span class="badge-blue" style="font-size:.75rem">OWASP <%= challenge.category %></span>
+            <span class="diff-badge diff-<%= challenge.difficulty %>"><%= challenge.difficulty %></span>
+            <span class="badge-yellow" style="font-size:.75rem">+<%= challenge.xp %> XP</span>
+          </div>
+        </div>
+
+        <!-- Scenario -->
+        <div class="story-box">
+          <div style="color:var(--blue);font-family:var(--font-display);font-size:.7rem;letter-spacing:1px;margin-bottom:.5rem">📡 SCENARIO</div>
+          <%= challenge.story %>
+        </div>
+
+        <!-- Question -->
+        <div style="font-family:var(--font-body);font-size:1rem;color:var(--white);margin-bottom:1.25rem;font-weight:600">
+          ❓ <%= challenge.question %>
+        </div>
+
+        <% if (solved) { %>
+          <!-- Already solved -->
+          <div style="text-align:center;padding:1.5rem">
+            <div style="font-size:2.5rem">🎯</div>
+            <div style="font-family:var(--font-display);font-size:1.1rem;color:var(--green);margin:.5rem 0">ALREADY SOLVED TODAY!</div>
+            <p style="font-family:var(--font-mono);font-size:.8rem;color:var(--gray)">Come back tomorrow for a new challenge.</p>
+          </div>
+        <% } else { %>
+          <!-- Options -->
+          <div id="options">
+            <% challenge.options.forEach((opt, i) => { %>
+              <button class="option-btn" onclick="selectAnswer(<%= i %>, this)" data-idx="<%= i %>">
+                <span style="color:var(--gray);margin-right:.75rem"><%= ['A', 'B', 'C', 'D'][i] %></span><%= opt %>
+              </button>
+            <% }) %>
+          </div>
+
+          <div id="result-msg" style="display:none;font-family:var(--font-mono);font-size:.85rem;margin-top:1rem;padding:.75rem 1rem;border-radius:6px"></div>
+          <div class="flag-box" id="flag-reveal">
+            <div style="font-family:var(--font-display);font-size:.85rem;color:var(--yellow);letter-spacing:2px">🚩 TODAY'S FLAG</div>
+            <div class="flag-code" id="flag-text"></div>
+            <button class="btn btn-yellow btn-sm" onclick="navigator.clipboard.writeText(document.getElementById('flag-text').textContent)">📋 Copy Flag</button>
+          </div>
+        <% } %>
+
+        <div class="countdown" id="countdown"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/matrix.js"></script>
+  <script>
+    let answered = false;
+    const challengeId = '<%= challenge.id %>';
+
+    async function selectAnswer(idx, btn) {
+      if (answered) return;
+      <% if (!user) { %>
+        window.location.href = '/auth/login';
+        return;
+      <% } %>
+      answered = true;
+      // Disable all buttons
+      document.querySelectorAll('.option-btn').forEach(b => b.style.pointerEvents = 'none');
+
+      const res = await fetch('/daily/submit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ challengeId, answer: idx })
+      });
+      const data = await res.json();
+
+      const msgEl = document.getElementById('result-msg');
+      msgEl.style.display = 'block';
+      msgEl.textContent = data.msg;
+
+      if (data.ok) {
+        btn.classList.add('correct');
+        msgEl.style.background = 'rgba(0,255,65,.1)';
+        msgEl.style.border = '1px solid var(--green)';
+        msgEl.style.color = 'var(--green)';
+        if (data.flag) {
+          document.getElementById('flag-reveal').style.display = 'block';
+          document.getElementById('flag-text').textContent = data.flag;
+        }
+        if (window.HMSound) window.HMSound.play('success');
+      } else {
+        btn.classList.add('wrong');
+        answered = false; // allow retry
+        msgEl.style.background = 'rgba(255,68,68,.1)';
+        msgEl.style.border = '1px solid var(--red)';
+        msgEl.style.color = 'var(--red)';
+        document.querySelectorAll('.option-btn').forEach(b => { if (b !== btn) b.style.pointerEvents = ''; });
+      }
+    }
+
+    // Countdown to midnight
+    function updateCountdown() {
+      const now = new Date();
+      const midnight = new Date(now); midnight.setHours(24, 0, 0, 0);
+      const diff = midnight - now;
+      const h = Math.floor(diff / 3600000);
+      const m = Math.floor((diff % 3600000) / 60000);
+      const s = Math.floor((diff % 60000) / 1000);
+      document.getElementById('countdown').textContent = `⏰ Next challenge in: ${h}h ${m}m ${s}s`;
+    }
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+  </script>
+</body>
+</html>

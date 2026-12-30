@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>A03: Software & Supply Chain Failures – HackMonster</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <canvas id="matrix-bg"></canvas>
+  <%- include('../partials/navbar', { page: '' }) %>
+
+  <div class="lab-page">
+    <div class="lab-header">
+      <div style="max-width:1400px;margin:0 auto;padding:0 2rem">
+        <div class="lab-id-badge">📦 A03:2021 • HIGH SEVERITY</div>
+        <h1 class="lab-page-title">Software & Supply Chain Failures</h1>
+        <div class="lab-page-subtitle">
+          <%= lang === 'hinglish' ? 'Supply chain attack tab hota hai jab trusted software ya dependency mein malicious code inject kiya jaata hai before it reaches you. SolarWinds attack iska best example hai.' : 'Software and Data Integrity Failures relate to code and infrastructure that does not protect against integrity violation...' %>
+        </div>
+        <div style="margin-top:1rem;display:flex;gap:.5rem;flex-wrap:wrap">
+          <span class="badge badge-yellow">HIGH</span>
+          <span class="tag">DEPENDENCY CONFUSION</span><span class="tag">TYPOSQUATTING</span><span class="tag">CI/CD POISON</span><span class="tag">SBOM</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="lab-body">
+      <div class="lab-main-col">
+
+        <div class="lab-section">
+          <div class="lab-section-title"><span class="icon">📖</span> Definition</div>
+          <div class="lab-content">
+            <p>Software and Data Integrity Failures relate to code and infrastructure that does not protect against integrity violations. This includes use of vulnerable components, unverified updates, insecure CI/CD pipelines, and lack of software supply chain verification.</p>
+          </div>
+        </div>
+
+        <div class="lab-section">
+          <div class="lab-section-title"><span class="icon">⚔️</span> Attack Techniques</div>
+          <div class="lab-content">
+            
+            <p><strong>Dependency Confusion</strong></p>
+            <div class="code-block">Attacker publishes malicious public package with same name as private package</div>
+            <p><strong>Typosquatting</strong></p>
+            <div class="code-block">lodahs, expres, recat — one typo in npm install downloads malware</div>
+            <p><strong>CI/CD Pipeline Poisoning</strong></p>
+            <div class="code-block">Injecting malicious code into build scripts or GitHub Actions</div>
+            <p><strong>SCA Missing</strong></p>
+            <div class="code-block">Not scanning dependencies for known CVEs (Log4Shell, Heartbleed etc.)</div>
+          </div>
+        </div>
+
+        <div class="lab-section">
+          <div class="lab-section-title"><span class="icon">🎯</span> Vulnerable Parts & Tools</div>
+          <div class="lab-content">
+            <div class="grid-2">
+              <div class="card">
+                <div class="card-title">Common Vulnerable Points</div>
+                <div class="card-desc" style="margin-top:.5rem">
+                  <div style="padding:4px 0;border-bottom:1px solid var(--border);color:var(--gray-light)">→ Dependency Confusion</div><div style="padding:4px 0;border-bottom:1px solid var(--border);color:var(--gray-light)">→ Typosquatting</div><div style="padding:4px 0;border-bottom:1px solid var(--border);color:var(--gray-light)">→ CI/CD Pipeline Poisoning</div><div style="padding:4px 0;border-bottom:1px solid var(--border);color:var(--gray-light)">→ SCA Missing</div>
+                </div>
+              </div>
+              <div class="card">
+                <div class="card-title">Tools Used</div>
+                <div class="card-desc" style="margin-top:.5rem">
+                  <div>🔧 <strong style="color:var(--green)">Burp Suite</strong> – Intercept & Modify</div>
+                  <div>🔧 <strong style="color:var(--green)">OWASP ZAP</strong> – Automated Scanner</div>
+                  <div>🔧 <strong style="color:var(--green)">Nmap</strong> – Service Discovery</div>
+                  <div>🔧 <strong style="color:var(--green)">Nikto</strong> – Web Server Scanner</div>
+                  <div>🔧 <strong style="color:var(--green)">Metasploit</strong> – Exploitation</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        
+        <div class="lab-section">
+          <div class="lab-section-title"><span class="icon">💀</span> Real Practice Lab</div>
+          <div class="lab-content">
+            <div class="alert alert-danger">🔴 LIVE VULNERABLE ENDPOINT — Try the hands-on demo below!</div>
+            <a href="/labs/a03/real" target="_blank" class="btn btn-danger" style="margin-top:.5rem">
+              🚀 Open Real Lab in New Tab →
+            </a>
+          </div>
+        </div>
+
+        <div class="lab-section">
+          <div class="lab-section-title"><span class="icon">⚗️</span> Simulation Lab</div>
+          <div class="lab-content">
+            <div class="terminal">
+              <div class="terminal-header">
+                <div class="terminal-dot red"></div><div class="terminal-dot yellow"></div><div class="terminal-dot green"></div>
+                <span class="terminal-title">a03_sim.sh</span>
+              </div>
+              <div class="terminal-body">
+                <div class="terminal-line"><span class="prompt">$ </span><span class="cmd">simulate_attack --vuln=a03</span></div>
+                <div class="terminal-line"><span class="success">✓ Testing: Dependency Confusion</span></div><div class="terminal-line"><span class="success">✓ Testing: Typosquatting</span></div><div class="terminal-line"><span class="success">✓ Testing: CI/CD Pipeline Poisoning</span></div><div class="terminal-line"><span class="success">✓ Testing: SCA Missing</span></div>
+                <div class="terminal-line"><span class="warn">⚠️  Vulnerability confirmed — see theory above for exploitation details</span></div>
+                <span class="terminal-cursor"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="lab-section">
+          <div class="lab-section-title"><span class="icon">🛡️</span> Mitigation</div>
+          <div class="lab-content">
+            <div class="alert alert-success">✅ Fix: Use SBOM. Run npm audit / Snyk regularly. Pin exact dependency versions. Sign all artifacts. Scan container images. Restrict CI/CD permissions.</div>
+          </div>
+        </div>
+
+        <div class="lab-section">
+          <div class="lab-section-title"><span class="icon">🚩</span> Capture The Flag</div>
+          <div class="lab-content">
+            <p>Check the npm audit simulation for vulnerable dependency CVEs. Copy the flag and submit it here:</p>
+            <div style="display:flex;gap:8px;margin-top:.75rem">
+              <input type="text" id="flag-input-a03" class="form-input" placeholder="FLAG{...}" style="flex:1">
+              <button class="btn btn-yellow" onclick="captureFlag('a03','flag-input-a03')">🚩 Submit Flag</button>
+            </div>
+            <div id="flag-result" style="margin-top:.75rem"></div>
+          </div>
+        </div>
+
+        <div style="margin-top:2rem">
+          <button id="complete-btn-a03" onclick="markComplete('a03')" class="btn btn-primary" disabled style="opacity:.45;cursor:not-allowed" title="Capture the flag first to complete this lab">✅ Mark Lab Complete</button>
+          <a href="/labs/a02" class="btn btn-secondary" style="margin-left:1rem">← Previous</a>
+          <a href="/labs/a04" class="btn btn-secondary" style="margin-left:1rem">Next Lab →</a>
+        </div>
+      </div>
+
+      <div class="lab-sidebar">
+        <div class="hint-card" style="position:sticky;top:80px">
+          <div class="hint-card-title">💡 HINT</div>
+          <div class="hint-card-body">
+            Read the attack techniques section carefully. Try each technique in a real application using Burp Suite to intercept requests.
+          </div>
+          <button class="hint-toggle" onclick="this.nextElementSibling.style.display='block'">[ MORE ]</button>
+          <div style="display:none;margin-top:.75rem">
+            <div class="hint-card-body" style="color:var(--yellow)">
+              <strong>Real World:</strong> Dependency Confusion is the most commonly exploited vector for Software & Supply Chain Failures.<br><br>
+              Search CVE database for "Software & Supply Chain Failures" to find real breaches.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/matrix.js"></script>
+  <script>
+  async function markComplete(labId) {
+    await fetch('/labs/complete/' + labId, { method: 'POST' });
+    const checkRes = await fetch('/gamify/check', { method: 'POST' });
+    const checkData = await checkRes.json();
+    HMToast.show('✅ Lab marked complete!', '✅', 'var(--green)', false);
+    HMToast.processUnlocks(checkData.newUnlocks);
+  }
+  </script>
+</body>
+</html>

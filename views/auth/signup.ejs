@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign Up – HackMonster</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <canvas id="matrix-bg"></canvas>
+  <%- include('../partials/navbar', { page: '' }) %>
+  <div class="auth-wrapper">
+    <div class="auth-card">
+      <div class="auth-logo">
+        <img src="/images/logo.jpeg" alt="HackMonster">
+      </div>
+      <div class="auth-title">CREATE ACCOUNT</div>
+      <div class="auth-sub">> JOIN THE HACKMONSTER LAB _</div>
+
+      <% if (error) { %>
+        <div class="alert alert-danger">❌ <%= error %></div>
+      <% } %>
+
+      <form action="/auth/signup" method="POST">
+        <div class="form-group">
+          <label class="form-label">Username</label>
+          <input type="text" name="username" class="form-input" placeholder="choose a username" required autocomplete="off">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email</label>
+          <input type="email" name="email" class="form-input" placeholder="your email" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <input type="password" name="password" class="form-input" placeholder="choose a strong password" required>
+        </div>
+        <button type="submit" class="btn btn-primary w-full" style="justify-content:center;margin-top:.5rem">🚀 Create Account</button>
+      </form>
+
+      <div class="divider" style="margin:1.5rem 0"></div>
+      <a href="/auth/guest" class="btn btn-yellow w-full" style="justify-content:center;margin-bottom:1rem">👻 Continue as Guest</a>
+      <div style="text-align:center;font-family:var(--font-mono);font-size:0.75rem;color:var(--gray)">
+        Already have account? <a href="/auth/login" style="color:var(--green)">Login →</a>
+      </div>
+    </div>
+  </div>
+  <script src="/js/matrix.js"></script>
+</body>
+</html>

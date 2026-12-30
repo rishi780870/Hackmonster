@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Activity Logs – HackMonster</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <canvas id="matrix-bg"></canvas>
+  <%- include('partials/navbar', { page: 'logs' }) %>
+
+  <div class="main-content" style="padding-top:80px">
+    <div class="section">
+      <div class="section-header">
+        <div class="section-eyebrow">// SYSTEM ACTIVITY</div>
+        <h2 class="section-title">Activity <span class="accent-y">Logs</span></h2>
+        <p style="font-family:var(--font-mono);font-size:0.8rem;color:var(--gray)">
+          Showing last <%= logs.length %> of <%= totalLogs %> recorded events — who ran what, when.
+        </p>
+      </div>
+
+      <div class="terminal" style="max-width:100%">
+        <div class="terminal-header">
+          <span class="terminal-dot red"></span>
+          <span class="terminal-dot yellow"></span>
+          <span class="terminal-dot green"></span>
+          <span class="terminal-title">activity.log</span>
+        </div>
+        <div class="terminal-body" id="log-body" style="max-height:65vh;overflow-y:auto;font-family:var(--font-mono);font-size:0.82rem">
+          <% if (logs.length === 0) { %>
+            <div class="terminal-line"><span class="output">No activity recorded yet.</span></div>
+          <% } else { %>
+            <% logs.forEach(l => { %>
+              <div class="terminal-line">
+                <span class="prompt">[<%= new Date(l.time).toLocaleString() %>]</span>
+                <span class="<%= l.status >= 400 ? 'error' : (l.status >= 300 ? 'warn' : 'success') %>"><%= l.status %></span>
+                <span class="cmd"><%= l.method %> <%= l.path %></span>
+                <span class="output">— user: <%= l.user %> · ip: <%= l.ip %></span>
+              </div>
+            <% }) %>
+          <% } %>
+        </div>
+      </div>
+
+      <div class="mt-4" style="display:flex;gap:1rem;align-items:center;flex-wrap:wrap">
+        <button class="btn btn-blue" onclick="refreshLogs()">🔄 Refresh</button>
+        <label style="font-family:var(--font-mono);font-size:0.75rem;color:var(--gray);display:flex;align-items:center;gap:0.4rem">
+          <input type="checkbox" id="auto-refresh"> Auto-refresh (5s)
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/matrix.js"></script>
+  <script>
+    let autoTimer = null;
+
+    function renderLogs(logs) {
+      const body = document.getElementById('log-body');
+      if (!logs.length) {
+        body.innerHTML = '<div class="terminal-line"><span class="output">No activity recorded yet.</span></div>';
+        return;
+      }
+      body.innerHTML = logs.map(l => {
+        const statusClass = l.status >= 400 ? 'error' : (l.status >= 300 ? 'warn' : 'success');
+        const time = new Date(l.time).toLocaleString();
+        return `<div class="terminal-line">
+          <span class="prompt">[${time}]</span>
+          <span class="${statusClass}">${l.status}</span>
+          <span class="cmd">${l.method} ${l.path}</span>
+          <span class="output">— user: ${l.user} · ip: ${l.ip}</span>
+        </div>`;
+      }).join('');
+    }
+
+    async function refreshLogs() {
+      const res = await fetch('/logs/feed');
+      const data = await res.json();
+      renderLogs(data);
+    }
+
+    document.getElementById('auto-refresh').addEventListener('change', (e) => {
+      if (e.target.checked) {
+        autoTimer = setInterval(refreshLogs, 5000);
+      } else if (autoTimer) {
+        clearInterval(autoTimer);
+      }
+    });
+  </script>
+</body>
+</html>

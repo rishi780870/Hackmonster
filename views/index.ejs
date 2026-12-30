@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HackMonster – OWASP Top 10 Security Lab</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <canvas id="matrix-bg"></canvas>
+  <%- include('partials/navbar', { page: 'home' }) %>
+
+  <main class="main-content">
+
+    <!-- HERO -->
+    <section class="hero">
+      <img src="/images/logo.jpeg" alt="HackMonster" class="hero-logo">
+      <div class="hero-tagline">&gt; EXPLOIT . LEARN . SECURE _</div>
+      <h1 class="hero-title">
+        <span class="hack">HACK</span><span class="monster">MONSTER</span>
+      </h1>
+      <div class="hero-subtitle">⚡ OWASP TOP 10 INTERACTIVE SECURITY LAB ⚡</div>
+      <p class="hero-desc">
+        <% if (lang === 'hinglish') { %>
+          Ek free cybersecurity lab jahan tum OWASP Top 10 vulnerabilities ko practically exploit karke seekh sakte ho. Real attacks. Real defense. Zero cost. 🔥
+        <% } else { %>
+          A completely free, hands-on cybersecurity lab where you exploit real vulnerabilities to understand how attackers think — and how defenders win.
+        <% } %>
+      </p>
+      <div class="hero-cta">
+        <a href="#labs" class="btn btn-primary">🧪 Start Hacking</a>
+        <a href="/mcq" class="btn btn-secondary">📝 Take MCQ Challenge</a>
+        <% if (!user) { %>
+          <a href="/auth/guest" class="btn btn-yellow">👻 Continue as Guest</a>
+        <% } %>
+      </div>
+    </section>
+
+    <!-- HOW IT WORKS -->
+    <div class="divider"></div>
+    <section class="section">
+      <div class="section-header">
+        <div class="section-eyebrow">// SYSTEM ARCHITECTURE</div>
+        <h2 class="section-title">How <span class="accent">HackMonster</span> Works</h2>
+      </div>
+      <div class="grid-3">
+        <div class="card">
+          <div style="font-size:2rem;margin-bottom:.75rem">📖</div>
+          <div class="card-title">01. LEARN</div>
+          <div class="card-desc">
+            <% if (lang === 'hinglish') { %>
+              Har vulnerability ki full theoretical knowledge — definition, attack techniques, tools, real-world examples.
+            <% } else { %>
+              Deep theoretical knowledge of each vulnerability — definitions, attack techniques, tools used, and real-world case studies.
+            <% } %>
+          </div>
+        </div>
+        <div class="card">
+          <div style="font-size:2rem;margin-bottom:.75rem">⚗️</div>
+          <div class="card-title">02. SIMULATE</div>
+          <div class="card-desc">
+            <% if (lang === 'hinglish') { %>
+              Guided simulation mode mein pre-built examples tap karke dekho ki attack kaise work karta hai.
+            <% } else { %>
+              Follow guided simulations with pre-built payloads. Tap to see exactly how each attack unfolds step by step.
+            <% } %>
+          </div>
+        </div>
+        <div class="card">
+          <div style="font-size:2rem;margin-bottom:.75rem">💀</div>
+          <div class="card-title">03. EXPLOIT</div>
+          <div class="card-desc">
+            <% if (lang === 'hinglish') { %>
+              Real Practice mode mein khud se attack karo. URL me id change karo, SQL inject karo — sab real hoga!
+            <% } else { %>
+              Go live. Change URL parameters, inject SQL queries, manipulate requests against real vulnerable endpoints.
+            <% } %>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-4"></div>
+      <div class="grid-4">
+        <div class="card" style="border-color:rgba(0,170,255,0.3)">
+          <div style="font-size:1.5rem;margin-bottom:.5rem">💡</div>
+          <div class="card-title" style="color:var(--blue)">Smart Hints</div>
+          <div class="card-desc">Side card hints jo tumhe direction dete hain bina answer reveal kiye.</div>
+        </div>
+        <div class="card">
+          <div style="font-size:1.5rem;margin-bottom:.5rem">📊</div>
+          <div class="card-title">Progress Track</div>
+          <div class="card-desc">Har lab ka completion, MCQ scores, aur overall progress ek dashboard mein.</div>
+        </div>
+        <div class="card">
+          <div style="font-size:1.5rem;margin-bottom:.5rem">🌐</div>
+          <div class="card-title">Bilingual</div>
+          <div class="card-desc">English ya Hinglish — apni language mein seekho.</div>
+        </div>
+        <div class="card">
+          <div style="font-size:1.5rem;margin-bottom:.5rem">🔓</div>
+          <div class="card-title">100% Free</div>
+          <div class="card-desc">No subscription, no paywall. Sab kuch free hai aur rahega.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- OWASP INFO -->
+    <div class="divider"></div>
+    <section class="section">
+      <div class="section-header">
+        <div class="section-eyebrow">// WHAT IS OWASP</div>
+        <h2 class="section-title">OWASP <span class="accent-y">Top 10</span> Explained</h2>
+      </div>
+      <div class="grid-2">
+        <div>
+          <div class="terminal">
+            <div class="terminal-header">
+              <div class="terminal-dot red"></div>
+              <div class="terminal-dot yellow"></div>
+              <div class="terminal-dot green"></div>
+              <span class="terminal-title">owasp_info.sh</span>
+            </div>
+            <div class="terminal-body">
+              <div class="terminal-line"><span class="prompt">$ </span><span class="cmd">cat owasp.txt</span></div>
+              <div class="terminal-line" style="margin-top:8px"><span class="output">OWASP = Open Worldwide Application Security Project</span></div>
+              <div class="terminal-line"><span class="output">Founded: 2001 | Non-profit | Open source</span></div>
+              <div class="terminal-line"><span class="output">Top 10 List: Most critical web app risks</span></div>
+              <div class="terminal-line"><span class="output">Updated: 2021 (latest) | 2025 (upcoming)</span></div>
+              <div class="terminal-line" style="margin-top:8px"><span class="prompt">$ </span><span class="cmd">why_matters?</span></div>
+              <div class="terminal-line"><span class="success">✓ Used by 95% of security teams worldwide</span></div>
+              <div class="terminal-line"><span class="success">✓ Required by PCI-DSS, ISO 27001, NIST</span></div>
+              <div class="terminal-line"><span class="success">✓ Foundation for OSCP, CEH, BSCP certs</span></div>
+              <div class="terminal-line"><span class="success">✓ $4.5M average cost of a data breach (IBM)</span></div>
+              <span class="terminal-cursor"></span>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title" style="font-size:1.1rem;margin-bottom:1rem">🎯 Why You Need to Know This</div>
+          <% const reasons = [
+            ['🏦', 'Every company runs web apps', 'Every web app has vulnerabilities'],
+            ['💼', 'Jobs require OWASP knowledge', 'Dev, security, QA — all need it'],
+            ['🏆', 'Industry standard baseline', 'Certifications test this directly'],
+            ['🛡️', 'Defense requires offense knowledge', 'You cannot protect what you don\'t understand'],
+            ['💰', 'Bug bounty programs', 'OWASP vulns pay $500–$50,000+']
+          ] %>
+          <% reasons.forEach(([icon, title, sub]) => { %>
+          <div style="display:flex;gap:12px;margin-bottom:1rem;align-items:flex-start">
+            <span style="font-size:1.3rem;flex-shrink:0"><%= icon %></span>
+            <div>
+              <div style="font-family:var(--font-mono);font-size:0.8rem;color:var(--white);margin-bottom:2px"><%= title %></div>
+              <div style="font-size:0.82rem;color:var(--gray-light)"><%= sub %></div>
+            </div>
+          </div>
+          <% }) %>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- USER PROGRESS DASHBOARD -->
+    <% if (user && !user.isGuest && userProgress) { %>
+    <div class="divider"></div>
+    <section class="section">
+      <div class="section-header">
+        <div class="section-eyebrow">// YOUR MISSION STATUS</div>
+        <h2 class="section-title">Welcome back, <span class="accent"><%= user.username %></span></h2>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1rem;margin-bottom:1.5rem">
+        <div class="card" style="text-align:center;padding:1.25rem">
+          <div style="font-size:2.2rem;font-family:var(--font-display);color:var(--green);font-weight:700"><%= userProgress.labsDone %>/10</div>
+          <div style="font-family:var(--font-mono);font-size:.7rem;color:var(--gray);text-transform:uppercase;letter-spacing:2px;margin-top:.3rem">Labs Completed</div>
+        </div>
+        <div class="card" style="text-align:center;padding:1.25rem">
+          <div style="font-size:2.2rem;font-family:var(--font-display);color:var(--yellow);font-weight:700"><%= userProgress.flagsCaptured %>/10</div>
+          <div style="font-family:var(--font-mono);font-size:.7rem;color:var(--gray);text-transform:uppercase;letter-spacing:2px;margin-top:.3rem">Flags Captured 🚩</div>
+        </div>
+        <div class="card" style="text-align:center;padding:1.25rem">
+          <div style="font-size:2.2rem;font-family:var(--font-display);color:var(--blue);font-weight:700"><%= userProgress.mcqScore %></div>
+          <div style="font-family:var(--font-mono);font-size:.7rem;color:var(--gray);text-transform:uppercase;letter-spacing:2px;margin-top:.3rem">MCQ Points</div>
+        </div>
+        <div class="card" style="text-align:center;padding:1.25rem">
+          <div style="font-size:2.2rem;font-family:var(--font-display);color:var(--red);font-weight:700"><%= Math.round((userProgress.labsDone/10)*100) %>%</div>
+          <div style="font-family:var(--font-mono);font-size:.7rem;color:var(--gray);text-transform:uppercase;letter-spacing:2px;margin-top:.3rem">Overall Progress</div>
+        </div>
+      </div>
+      <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:10px;padding:1.25rem">
+        <div style="display:flex;justify-content:space-between;margin-bottom:.5rem;font-family:var(--font-mono);font-size:.74rem;color:var(--gray)">
+          <span>OWASP Top 10 Progress</span>
+          <span style="color:var(--green)"><%= userProgress.labsDone %>/10 complete</span>
+        </div>
+        <div class="progress-bar-wrap" style="height:10px;border-radius:5px">
+          <div style="width:<%= Math.round((userProgress.labsDone/10)*100) %>%;height:100%;border-radius:5px;background:linear-gradient(90deg,var(--green),var(--blue));transition:width .6s ease"></div>
+        </div>
+        <div style="display:flex;gap:.35rem;margin-top:.75rem;flex-wrap:wrap">
+          <% ['a01','a02','a03','a04','a05','a06','a07','a08','a09','a10'].forEach((lab,i) => { const done = userProgress.completedLabs.includes(lab); %>
+          <a href="/labs/<%= lab %>" style="text-decoration:none">
+            <span style="display:inline-block;padding:3px 9px;border-radius:4px;font-family:var(--font-mono);font-size:.65rem;font-weight:700;border:1px solid <%=done?'var(--green)':'var(--border)'%>;background:<%=done?'rgba(0,255,65,0.1)':'transparent'%>;color:<%=done?'var(--green)':'var(--gray)'%>">
+              <%=done?'✓':(i+1)%> A<%=String(i+1).padStart(2,'0')%>
+            </span>
+          </a>
+          <% }) %>
+        </div>
+        <div style="margin-top:1rem;display:flex;gap:.75rem;flex-wrap:wrap">
+          <a href="/progress" class="btn btn-secondary" style="font-size:.78rem">📊 Full Stats</a>
+          <% if (user && user.isAdmin) { %><a href="/cheatsheet" class="btn btn-secondary" style="font-size:.78rem;color:var(--red);border-color:var(--red)">📋 Cheat Sheet (Admin)</a><% } %>
+          <% const nextLab = ['a01','a02','a03','a04','a05','a06','a07','a08','a09','a10'].find(l => !userProgress.completedLabs.includes(l)); %>
+          <% if (nextLab) { %><a href="/labs/<%= nextLab %>" class="btn btn-primary" style="font-size:.78rem">▶ Continue: <%= nextLab.toUpperCase() %></a><% } else { %><a href="/certificate" class="btn btn-primary" style="font-size:.78rem">🎓 Get Certificate</a><% } %>
+        </div>
+      </div>
+    </section>
+    <% } %>
+
+    <!-- LABS -->
+    <div class="divider" id="labs"></div>
+    <section class="section">
+      <div class="section-header">
+        <div class="section-eyebrow">// OWASP TOP 10 LABS</div>
+        <h2 class="section-title">Choose Your <span class="accent">Target</span></h2>
+        <p style="color:var(--gray-light);font-family:var(--font-mono);font-size:0.85rem;margin-top:0.5rem">
+          <%= lang === 'hinglish' ? 'Har lab mein theory + simulation + real practice milega' : 'Each lab includes theory, guided simulation, and real hands-on practice' %>
+        </p>
+      </div>
+
+      <%
+      const labs = [
+        { id: 'A01', slug: 'a01', emoji: '🔓', name: 'Broken Access Control', desc: lang === 'hinglish' ? 'URL mein id=1 ko id=2 karke dusre user ka data access karo' : 'Exploit IDOR, privilege escalation, and force browsing vulnerabilities', tags: ['IDOR', 'PRIVESC', 'FORCE BROWSE'], risk: 'CRITICAL' },
+        { id: 'A02', slug: 'a02', emoji: '⚙️', name: 'Security Misconfiguration', desc: lang === 'hinglish' ? 'Debug mode, default credentials, open S3 buckets — sab expose hai' : 'Expose debug panels, default creds, open cloud storage and verbose errors', tags: ['DEBUG LEAK', 'DEFAULT CREDS', 'HEADERS'], risk: 'HIGH' },
+        { id: 'A03', slug: 'a03', emoji: '📦', name: 'Supply Chain Failures', desc: lang === 'hinglish' ? 'Malicious npm packages aur compromised dependencies ka pata lagao' : 'Understand dependency confusion, typosquatting and CI/CD poisoning', tags: ['NPM AUDIT', 'SBOM', 'SCA'], risk: 'HIGH' },
+        { id: 'A04', slug: 'a04', emoji: '🔑', name: 'Cryptographic Failures', desc: lang === 'hinglish' ? 'MD5 hashes crack karo, weak encryption ka faida uthao' : 'Crack MD5 hashes, exploit weak cipher modes and missing TLS', tags: ['MD5 CRACK', 'WEAK CIPHER', 'NO TLS'], risk: 'CRITICAL' },
+        { id: 'A05', slug: 'a05', emoji: '💉', name: 'Injection (SQLi)', desc: lang === 'hinglish' ? 'SQL queries inject karo, tables create karo, data dump karo' : 'Live SQL injection lab — run real queries, dump data, create tables', tags: ['SQL', 'UNION', 'BLIND'], risk: 'CRITICAL' },
+        { id: 'A06', slug: 'a06', emoji: '🏗️', name: 'Insecure Design', desc: lang === 'hinglish' ? 'Business logic flaws exploit karo — OTP bypass, rate limit miss' : 'Business logic attacks — predictable OTPs, missing rate limits', tags: ['LOGIC FLAW', 'OTP BYPASS', 'NO LOCKOUT'], risk: 'HIGH' },
+        { id: 'A07', slug: 'a07', emoji: '🔐', name: 'Auth Failures', desc: lang === 'hinglish' ? 'Brute force karo, session hijack karo, weak creds try karo' : 'Brute force login with no lockout, hijack sessions, exploit weak auth', tags: ['BRUTE FORCE', 'SESSION', 'JWT'], risk: 'CRITICAL' },
+        { id: 'A08', slug: 'a08', emoji: '📋', name: 'Data Integrity Failures', desc: lang === 'hinglish' ? 'Insecure deserialization aur tampered updates ko samjho' : 'Insecure deserialization, unsigned updates and CI/CD poisoning', tags: ['DESERIALIZATION', 'CODE SIGN', 'CI/CD'], risk: 'HIGH' },
+        { id: 'A09', slug: 'a09', emoji: '📝', name: 'Logging Failures', desc: lang === 'hinglish' ? 'Missing logs ke consequences aur log injection attacks samjho' : 'Understand how missing logs hide attacks and how log injection works', tags: ['NO LOGGING', 'LOG INJECT', 'SIEM'], risk: 'MEDIUM' },
+        { id: 'A10', slug: 'a10', emoji: '💥', name: 'Exceptional Conditions', desc: lang === 'hinglish' ? 'Error messages se server info leak karo, exception states bypass karo' : 'Trigger verbose errors to leak server info, exploit fail-open states', tags: ['ERROR LEAK', 'STACK TRACE', 'FAIL OPEN'], risk: 'MEDIUM' }
+      ];
+      %>
+
+      <div class="grid-5">
+        <% labs.forEach(lab => { %>
+        <div class="lab-card">
+          <div class="lab-id"><%= lab.id %> • <span style="color:var(--<%= lab.risk === 'CRITICAL' ? 'red' : lab.risk === 'HIGH' ? 'yellow' : 'blue' %>)"><%= lab.risk %></span></div>
+          <span class="lab-emoji"><%= lab.emoji %></span>
+          <div class="lab-name" style="color:var(--<%= lab.risk === 'CRITICAL' ? 'red' : lab.risk === 'HIGH' ? 'yellow' : 'blue' %>)"><%= lab.name %></div>
+          <div class="lab-desc"><%= lab.desc %></div>
+          <div class="lab-tags">
+            <% lab.tags.forEach(t => { %><span class="tag"><%= t %></span><% }) %>
+          </div>
+          <a href="/labs/<%= lab.slug %>" class="btn btn-secondary btn-sm" style="width:100%;justify-content:center">
+            Launch Lab →
+          </a>
+        </div>
+        <% }) %>
+      </div>
+    </section>
+
+    <!-- DISCLAIMER -->
+    <div class="divider"></div>
+    <section class="section-sm">
+      <div class="alert alert-warning" style="max-width:900px;margin:0 auto">
+        <strong>⚠️ DISCLAIMER:</strong>
+        HackMonster is an educational platform designed for ethical security learning. All vulnerable applications are intentionally insecure and sandboxed. The techniques demonstrated must only be used on systems you own or have explicit written permission to test. Unauthorized hacking is illegal and punishable by law. The author is not responsible for any misuse of this knowledge.
+      </div>
+    </section>
+
+    <!-- ABOUT -->
+    <div class="divider" id="about"></div>
+    <section class="section">
+      <div class="section-header">
+        <div class="section-eyebrow">// ABOUT THE PROJECT</div>
+        <h2 class="section-title">Mission & <span class="accent">Philosophy</span></h2>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:3rem">
+        <div class="card">
+          <div class="card-title">🎯 Project Objective</div>
+          <div class="card-desc" style="margin-top:.75rem">
+            HackMonster was built with one goal: <strong style="color:var(--green)">make elite cybersecurity education free and accessible to everyone.</strong><br><br>
+            Every paid platform charges ₹5000–₹50,000 for OWASP training. HackMonster gives the same hands-on experience at zero cost — because security education shouldn't be a privilege.
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">🧠 Learning Philosophy</div>
+          <div class="card-desc" style="margin-top:.75rem">
+            Reading about vulnerabilities is forgetting about vulnerabilities. <strong style="color:var(--green)">Breaking things is understanding things.</strong><br><br>
+            HackMonster uses active exploitation — you inject the payload, you manipulate the URL, you crack the hash. The muscle memory of attack is the foundation of defense.
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">💡 Why It Was Built</div>
+          <div class="card-desc" style="margin-top:.75rem">
+            The creator is a cybersecurity student who needed a tool to practice OWASP labs without paying for TryHackMe or PortSwigger subscriptions. If it's useful for one person, it's useful for thousands. <strong style="color:var(--green)">HackMonster is open, free, and always will be.</strong>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">🔮 Project Highlights</div>
+          <div class="card-desc" style="margin-top:.75rem">
+            <span class="badge badge-green" style="margin:3px">Real SQL Injection Engine</span>
+            <span class="badge badge-green" style="margin:3px">Live IDOR via URL</span>
+            <span class="badge badge-green" style="margin:3px">500 MCQs</span>
+            <span class="badge badge-yellow" style="margin:3px">Progress Tracking</span>
+            <span class="badge badge-yellow" style="margin:3px">Bilingual</span>
+            <span class="badge badge-yellow" style="margin:3px">Hint System</span>
+            <span class="badge badge-green" style="margin:3px">All 10 OWASP Labs</span>
+            <span class="badge badge-green" style="margin:3px">Guest Mode</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- AUTHOR -->
+      <div class="section-header">
+        <div class="section-eyebrow">// ABOUT THE AUTHOR</div>
+        <h2 class="section-title">Meet the <span class="accent">Creator</span></h2>
+      </div>
+      <div class="author-card" style="max-width:900px;margin:0 auto">
+        <img src="/images/author.jpeg" alt="Rishi Kumar" class="author-img">
+        <div class="author-info">
+          <h3>Rishi Kumar</h3>
+          <div class="author-role">🧑‍💻 CSE STUDENT | CYBERSECURITY INTERN @ CDAC</div>
+          <p>
+            3rd year Computer Science Engineering student at RRSDCE, Begusarai (Bihar Engineering University). Currently doing a cybersecurity internship at CDAC, where building HackMonster became both a project and a passion.
+          </p>
+          <div style="margin-top:1rem">
+            <div style="font-family:var(--font-mono);font-size:0.75rem;color:var(--yellow);letter-spacing:2px;margin-bottom:.5rem">🏆 GATE QUALIFIED</div>
+          </div>
+          <div style="margin-top:1rem;display:flex;gap:.5rem;flex-wrap:wrap">
+            <span class="badge badge-green">Computer Science Student</span>
+            <span class="badge badge-green">Cyber Security</span>
+            <span class="badge badge-green">Linux</span>
+            <span class="badge badge-yellow">Java</span>
+            <span class="badge badge-yellow">Kotlin</span>
+            <span class="badge badge-yellow">Python</span>
+            <span class="badge badge-yellow">C/C++</span>
+            <span class="badge badge-gray">HTML/CSS/JS</span>
+            <span class="badge badge-gray">React</span>
+            <span class="badge badge-gray">Node.js</span>
+            <span class="badge badge-gray">Firebase</span>
+            <span class="badge badge-gray">Game Development</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer style="border-top:1px solid var(--border);padding:2rem;text-align:center">
+      <div style="font-family:var(--font-display);color:var(--green);font-size:1rem;margin-bottom:.5rem">HACK<span style="color:var(--yellow)">MONSTER</span></div>
+      <div style="font-family:var(--font-mono);font-size:0.75rem;color:var(--gray)">
+        &gt; EXPLOIT . LEARN . SECURE _ &nbsp;|&nbsp; Built with ❤️ by Rishi Kumar &nbsp;|&nbsp; For educational use only
+      </div>
+    </footer>
+  </main>
+
+  <script src="/js/matrix.js"></script>
+  <script src="/js/main.js"></script>
+</body>
+</html>

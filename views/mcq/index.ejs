@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MCQ Challenge – HackMonster</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <canvas id="matrix-bg"></canvas>
+  <%- include('../partials/navbar', { page: 'mcq' }) %>
+
+  <div class="main-content" style="padding-top:80px">
+    <div class="section" id="setup-screen">
+      <div class="section-header">
+        <div class="section-eyebrow">// 500 QUESTIONS DATABASE</div>
+        <h2 class="section-title">MCQ <span class="accent">Challenge</span></h2>
+        <p style="color:var(--gray-light);font-family:var(--font-mono);font-size:0.85rem;margin-top:.5rem">
+          <%= lang === 'hinglish' ? '500 questions, sab OWASP Top 10 categories se. Mix ya specific topic chuno!' : '500 questions across all OWASP Top 10 categories. Choose mixed or a specific topic.' %>
+        </p>
+      </div>
+
+      <div class="card" style="max-width:600px;margin:0 auto">
+        <div class="form-group">
+          <label class="form-label">📂 Select Category</label>
+          <select id="category-select" class="form-select">
+            <option value="all">🎲 Mixed (All Categories)</option>
+            <option value="a01">A01 - Broken Access Control</option>
+            <option value="a02">A02 - Security Misconfiguration</option>
+            <option value="a03">A03 - Supply Chain Failures</option>
+            <option value="a04">A04 - Cryptographic Failures</option>
+            <option value="a05">A05 - Injection</option>
+            <option value="a06">A06 - Insecure Design</option>
+            <option value="a07">A07 - Authentication Failures</option>
+            <option value="a08">A08 - Data Integrity Failures</option>
+            <option value="a09">A09 - Logging Failures</option>
+            <option value="a10">A10 - Exceptional Conditions</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">🔢 Number of Questions</label>
+          <select id="count-select" class="form-select">
+            <option value="10">10 Questions</option>
+            <option value="20">20 Questions</option>
+            <option value="30">30 Questions</option>
+            <option value="50">50 Questions</option>
+            <option value="100">100 Questions</option>
+          </select>
+        </div>
+        <button class="btn btn-primary w-full" style="justify-content:center" onclick="startQuiz()">🚀 Start Quiz</button>
+        <% if (!user) { %>
+        <div class="alert alert-warning" style="margin-top:1rem">⚠️ Login required to save your score! <a href="/auth/login" style="color:var(--green)">Login here</a> or continue as guest.</div>
+        <% } %>
+      </div>
+    </div>
+
+    <div class="section" id="quiz-screen" style="display:none">
+      <div style="max-width:700px;margin:0 auto">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;font-family:var(--font-mono);font-size:0.8rem;color:var(--green)">
+          <span id="quiz-progress">Question 1/10</span>
+          <span id="quiz-category" class="badge badge-yellow"></span>
+        </div>
+        <div class="progress-bar-wrap"><div class="progress-bar-fill" id="progress-fill" style="width:0%"></div></div>
+
+        <div class="card" style="margin-top:1.5rem">
+          <div class="mcq-question" id="question-text"></div>
+          <div id="options-container"></div>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;margin-top:1.5rem">
+          <button class="btn btn-secondary" id="prev-btn" onclick="prevQuestion()">← Previous</button>
+          <button class="btn btn-primary" id="next-btn" onclick="nextQuestion()">Next →</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="section" id="result-screen" style="display:none">
+      <div style="max-width:700px;margin:0 auto;text-align:center">
+        <div class="hero-logo" style="width:100px;height:100px;margin:0 auto 1.5rem">
+          <img src="/images/logo.jpeg" style="width:100%;height:100%;border-radius:50%;border:3px solid var(--green)">
+        </div>
+        <h2 class="section-title" style="margin-bottom:1rem">Quiz Complete! 🎉</h2>
+        <div class="grid-3" style="margin-bottom:2rem">
+          <div class="stat-box"><div class="stat-number" id="score-display">0</div><div class="stat-label">Correct</div></div>
+          <div class="stat-box"><div class="stat-number yellow" id="percent-display">0%</div><div class="stat-label">Score</div></div>
+          <div class="stat-box"><div class="stat-number" id="total-display">0</div><div class="stat-label">Total</div></div>
+        </div>
+        <div id="wrong-answers" style="text-align:left"></div>
+        <div style="margin-top:2rem">
+          <button class="btn btn-primary" onclick="location.reload()">🔄 Try Again</button>
+          <a href="/progress" class="btn btn-secondary" style="margin-left:1rem">📊 View Progress</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/matrix.js"></script>
+  <script>
+  let questions = [];
+  let currentIndex = 0;
+  let answers = [];
+  let selectedCategory = 'all';
+
+  async function startQuiz() {
+    selectedCategory = document.getElementById('category-select').value;
+    const count = document.getElementById('count-select').value;
+    const res = await fetch(`/mcq/questions?category=${selectedCategory}&count=${count}`);
+    questions = await res.json();
+    answers = new Array(questions.length).fill(null);
+    currentIndex = 0;
+    document.getElementById('setup-screen').style.display = 'none';
+    document.getElementById('quiz-screen').style.display = 'block';
+    renderQuestion();
+  }
+
+  function renderQuestion() {
+    const q = questions[currentIndex];
+    document.getElementById('quiz-progress').textContent = `Question ${currentIndex+1}/${questions.length}`;
+    document.getElementById('quiz-category').textContent = q.category.toUpperCase();
+    document.getElementById('progress-fill').style.width = `${((currentIndex+1)/questions.length)*100}%`;
+    document.getElementById('question-text').textContent = q.q;
+
+    const container = document.getElementById('options-container');
+    container.innerHTML = '';
+    q.options.forEach((opt, i) => {
+      const div = document.createElement('div');
+      div.className = 'mcq-option' + (answers[currentIndex] === i ? ' selected' : '');
+      div.innerHTML = `<input type="radio" name="opt" ${answers[currentIndex]===i?'checked':''}> <span>${opt}</span>`;
+      div.onclick = () => selectOption(i);
+      container.appendChild(div);
+    });
+
+    document.getElementById('prev-btn').style.visibility = currentIndex === 0 ? 'hidden' : 'visible';
+    document.getElementById('next-btn').textContent = currentIndex === questions.length - 1 ? 'Submit Quiz ✓' : 'Next →';
+  }
+
+  function selectOption(i) {
+    answers[currentIndex] = i;
+    renderQuestion();
+  }
+
+  function prevQuestion() {
+    if (currentIndex > 0) { currentIndex--; renderQuestion(); }
+  }
+
+  function nextQuestion() {
+    if (currentIndex < questions.length - 1) {
+      currentIndex++;
+      renderQuestion();
+    } else {
+      submitQuiz();
+    }
+  }
+
+  async function submitQuiz() {
+    const payload = questions.map((q, i) => ({ id: q.id, selected: answers[i] }));
+    const res = await fetch('/mcq/submit', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ answers: payload, category: selectedCategory, total: questions.length })
+    });
+    const data = await res.json();
+
+    document.getElementById('quiz-screen').style.display = 'none';
+    document.getElementById('result-screen').style.display = 'block';
+
+    if (data.ok) {
+      document.getElementById('score-display').textContent = data.score;
+      document.getElementById('percent-display').textContent = data.percentage + '%';
+      document.getElementById('total-display').textContent = data.total;
+
+      if (data.wrongAnswers && data.wrongAnswers.length > 0) {
+        let html = '<h3 style="font-family:var(--font-display);color:var(--red);margin-bottom:1rem">❌ Review Wrong Answers</h3>';
+        data.wrongAnswers.forEach(w => {
+          html += `<div class="card" style="margin-bottom:1rem">
+            <div class="mcq-question" style="font-size:0.9rem">${w.q}</div>
+            <div style="color:var(--red);font-family:var(--font-mono);font-size:0.8rem">Your answer: ${w.options[w.selected] !== undefined ? w.options[w.selected] : 'Not answered'}</div>
+            <div style="color:var(--green);font-family:var(--font-mono);font-size:0.8rem">Correct: ${w.options[w.ans]}</div>
+          </div>`;
+        });
+        document.getElementById('wrong-answers').innerHTML = html;
+      }
+    } else {
+      document.getElementById('wrong-answers').innerHTML = `<div class="alert alert-warning">⚠️ ${data.error}. Your score wasn't saved, but here it is anyway!</div>`;
+    }
+  }
+  </script>
+</body>
+</html>

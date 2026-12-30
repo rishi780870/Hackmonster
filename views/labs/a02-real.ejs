@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><title>A02 Real Lab – HackMonster</title><link rel="stylesheet" href="/css/style.css"></head>
+<body>
+  <canvas id="matrix-bg"></canvas>
+  <%- include('../partials/navbar', { page: '' }) %>
+  <div style="padding-top:80px;max-width:900px;margin:0 auto;padding:80px 2rem 2rem">
+    <div class="lab-id-badge">⚙️ A02 — REAL LAB: Security Misconfiguration</div>
+    <h2 class="lab-page-title" style="font-size:1.5rem;margin:1rem 0">Debug Panel Exposure Demo</h2>
+
+    <div class="alert alert-warning">💡 Try adding <code>?debug=true</code> or <code>?admin=true</code> to the URL to see sensitive server info leak!</div>
+
+    <div style="margin:1rem 0">
+      <div class="url-bar">
+        <span class="protocol">http://</span>
+        <span class="domain">hackmonster.lab</span>
+        <span style="color:var(--white)">/labs/a02/real</span>
+        <input id="param-input" class="url-input" placeholder="?debug=true" value="<%= showDebug ? '?debug=true' : showAdmin ? '?admin=true' : '' %>">
+        <button class="go-btn" onclick="goParam()">GO →</button>
+      </div>
+    </div>
+
+    <% if (showDebug && serverInfo) { %>
+    <div class="alert alert-danger" style="margin-top:1rem">🚨 DEBUG MODE ACTIVE — Server Internals Exposed!</div>
+    <div class="terminal">
+      <div class="terminal-header"><div class="terminal-dot red"></div><div class="terminal-dot yellow"></div><div class="terminal-dot green"></div><span class="terminal-title">debug_panel</span></div>
+      <div class="terminal-body">
+        <div class="terminal-line"><span class="warn">⚠️  DEBUG INFORMATION (should NEVER be exposed in production)</span></div>
+        <% Object.entries(serverInfo).forEach(([k,v]) => { %>
+        <div class="terminal-line"><span style="color:var(--yellow)"><%= k %>:</span> <span class="danger"><%= v %></span></div>
+        <% }) %>
+      </div>
+    </div>
+    <% } else if (showAdmin) { %>
+    <div class="alert alert-danger">🚨 ADMIN PANEL — No authentication required! This is a misconfiguration!</div>
+    <div class="card" style="margin-top:1rem">
+      <div class="card-title" style="color:var(--red)">⚠️ Admin Panel (Unauthenticated Access)</div>
+      <div class="card-desc">
+        <div>👤 Total Users: 5</div>
+        <div>📊 Total Sessions: 47</div>
+        <div>🔑 DB Password: <span class="text-red">db_pass_123!</span></div>
+        <div>🔐 JWT Secret: <span class="text-red">hackmonster-secret-2025</span></div>
+        <div>🚩 Hidden Flag: <span class="text-red" style="font-weight:bold">FLAG{M1SC0NF1G_D3BUG_M0D3_3XP0S3D}</span></div>
+      </div>
+    </div>
+    <% } else { %>
+    <div class="card">
+      <div class="card-title">🟢 Normal View</div>
+      <div class="card-desc">This is the normal app view. Try adding <code>?debug=true</code> to the URL to trigger the misconfiguration!</div>
+    </div>
+    <% } %>
+
+    <div style="margin-top:2rem"><a href="/labs/a02" class="btn btn-secondary">← Back to Lab</a></div>
+  </div>
+  <script src="/js/matrix.js"></script>
+  <script>
+  function goParam() {
+    const p = document.getElementById('param-input').value;
+    window.location.href = '/labs/a02/real' + p;
+  }
+  </script>
+</body>
+</html>
